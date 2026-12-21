@@ -1,0 +1,138 @@
+{
+  "metadata": {
+    "name": "AI Meeting Assistant Evaluation Benchmark v1",
+    "description": "40 evaluation questions across standard, Hinglish, noisy, long recordings, missing/ambiguous info, and unrelated queries, plus WER pairs."
+  },
+  "asr_eval_samples": [
+    {
+      "id": "wer_clean_english",
+      "category": "clean_english",
+      "reference": "We need to finish the project by Friday. Speaker two will handle the backend API.",
+      "hypothesis": "We need to finish the project by Friday. Speaker two will handle the backend API."
+    },
+    {
+      "id": "wer_noisy_recording",
+      "category": "noisy",
+      "reference": "Please deploy the PostgreSQL database migration to staging before Thursday evening.",
+      "hypothesis": "Please deploy the postgres database migration to staging before thursday evening"
+    },
+    {
+      "id": "wer_hinglish_translated",
+      "category": "hinglish",
+      "reference": "Payment gateway integration is delayed because the sandbox credentials have not arrived yet.",
+      "hypothesis": "Payment gateway integration is delayed because sandbox credentials have not come yet."
+    },
+    {
+      "id": "wer_multi_speaker_overlap",
+      "category": "noisy",
+      "reference": "The security audit and load testing will be completed by Monday afternoon.",
+      "hypothesis": "The security audit load testing will be complete by Monday afternoon."
+    },
+    {
+      "id": "wer_long_technical",
+      "category": "long_recording",
+      "reference": "We decided to adopt Redis caching to bring average API latency below eighty milliseconds.",
+      "hypothesis": "We decided to adopt Redis caching to bring average API latency under eighty milliseconds."
+    }
+  ],
+  "meetings": [
+    {
+      "meeting_id": "eval_meeting_standard",
+      "title": "AI Project Weekly Sync",
+      "category": "standard",
+      "segments": [
+        {"start": 2, "end": 14, "timestamp": "00:02", "speaker_id": "Speaker 1", "speaker": "Speaker 1", "text": "Good morning team. We need to finish the core AI project release by Friday."},
+        {"start": 15, "end": 27, "timestamp": "00:15", "speaker_id": "Speaker 2", "speaker": "Speaker 2", "text": "I will handle the backend API development and PostgreSQL database integration before Thursday."},
+        {"start": 28, "end": 42, "timestamp": "00:28", "speaker_id": "Speaker 3", "speaker": "Speaker 3", "text": "I will complete the frontend dashboard and speaker renaming interface by Friday morning."},
+        {"start": 45, "end": 62, "timestamp": "00:45", "speaker_id": "Speaker 1", "speaker": "Speaker 1", "text": "Great. We agreed to complete backend integration before Friday and run end-to-end testing on Monday."},
+        {"start": 65, "end": 82, "timestamp": "01:05", "speaker_id": "Speaker 2", "speaker": "Speaker 2", "text": "One open question is whether we should deploy the vector database on AWS ECS or Google Cloud Run."},
+        {"start": 85, "end": 100, "timestamp": "01:25", "speaker_id": "Speaker 3", "speaker": "Speaker 3", "text": "Also we need to follow up with DevOps next week about SSL certificates and production monitoring."}
+      ]
+    },
+    {
+      "meeting_id": "eval_meeting_hinglish",
+      "title": "Hinglish Sprint Planning & Checkout Fix",
+      "category": "hinglish",
+      "segments": [
+        {"start": 4, "end": 22, "timestamp": "00:04", "speaker_id": "Speaker 1", "speaker": "Speaker 1", "text": "Aaj ke sprint mein sabse pehle Razorpay payment gateway ka webhook timeout fix karna hai by Wednesday."},
+        {"start": 25, "end": 44, "timestamp": "00:25", "speaker_id": "Speaker 2", "speaker": "Speaker 2", "text": "Haan, maine checkout logs dekhe hain. Retry queue add kar raha hoon aur staging pe Tuesday sham tak push kar dunga."},
+        {"start": 46, "end": 68, "timestamp": "00:46", "speaker_id": "Speaker 3", "speaker": "Speaker 3", "text": "QA team ne mobile OTP verification flow mein ek bug raise kiya hai. I will verify Android build once staging is ready."},
+        {"start": 70, "end": 92, "timestamp": "01:10", "speaker_id": "Speaker 1", "speaker": "Speaker 1", "text": "Theek hai, decision yeh hai ki production release Thursday ko 10 PM pe hoga after QA sign-off."},
+        {"start": 95, "end": 115, "timestamp": "01:35", "speaker_id": "Speaker 2", "speaker": "Speaker 2", "text": "Ek pending follow-up hai: client se GST invoice template confirm karna baaki hai."}
+      ]
+    },
+    {
+      "meeting_id": "eval_meeting_noisy",
+      "title": "Noisy Client Escalation & Server Recovery Call",
+      "category": "noisy",
+      "segments": [
+        {"start": 5, "end": 24, "timestamp": "00:05", "speaker_id": "Speaker 1", "speaker": "Speaker 1", "text": "Uh sorry for the background traffic noise. Our Redis cluster hit memory limit during peak traffic at 9 AM."},
+        {"start": 26, "end": 48, "timestamp": "00:26", "speaker_id": "Speaker 2", "speaker": "Speaker 2", "text": "Yeah audio is a bit choppy, uh we upgraded the Redis node to 16 GB RAM and enabled eviction policy allkeys-lru."},
+        {"start": 50, "end": 72, "timestamp": "00:50", "speaker_id": "Speaker 1", "speaker": "Speaker 1", "text": "Got it. Did we check if any customer orders failed during those twelve minutes of downtime?"},
+        {"start": 74, "end": 96, "timestamp": "01:14", "speaker_id": "Speaker 2", "speaker": "Speaker 2", "text": "Fourteen checkout requests timed out. I am running a reconciliation script right now and will email the client report by 5 PM today."},
+        {"start": 98, "end": 118, "timestamp": "01:38", "speaker_id": "Speaker 1", "speaker": "Speaker 1", "text": "Okay, uh we should also schedule a post-mortem review with the SRE lead on Wednesday."}
+      ]
+    },
+    {
+      "meeting_id": "eval_meeting_long",
+      "title": "Q4 Platform Architecture Review (45-min Long Recording)",
+      "category": "long_recording",
+      "segments": [
+        {"start": 10, "end": 40, "timestamp": "00:10", "speaker_id": "Speaker 1", "speaker": "Speaker 1", "text": "Welcome to the Q4 architecture review. First agenda item is migrating legacy monolith services to FastAPI microservices."},
+        {"start": 320, "end": 355, "timestamp": "05:20", "speaker_id": "Speaker 2", "speaker": "Speaker 2", "text": "At the five-minute mark let's review ingestion: FFmpeg converts uploads to 16 kHz mono WAV before Whisper small processes them."},
+        {"start": 780, "end": 820, "timestamp": "13:00", "speaker_id": "Speaker 3", "speaker": "Speaker 3", "text": "For RAG retrieval accuracy we decided to switch from plain top-4 vector lookup to top-12 semantic search followed by Cross-Encoder reranking."},
+        {"start": 1245, "end": 1290, "timestamp": "20:45", "speaker_id": "Speaker 1", "speaker": "Speaker 1", "text": "Agreed. Also let's standardize chunk size at 500 characters with 50 characters overlap and store meeting metadata in PostgreSQL."},
+        {"start": 1820, "end": 1865, "timestamp": "30:20", "speaker_id": "Speaker 2", "speaker": "Speaker 2", "text": "On security: all uploaded audio files will be validated by MIME type, capped at 200 MB, and encrypted at rest using AES-256."},
+        {"start": 2340, "end": 2385, "timestamp": "39:00", "speaker_id": "Speaker 3", "speaker": "Speaker 3", "text": "Before wrap-up, Speaker 3 will build the evaluation harness measuring WER, Recall@K, and citation accuracy by November 15."},
+        {"start": 2510, "end": 2545, "timestamp": "41:50", "speaker_id": "Speaker 1", "speaker": "Speaker 1", "text": "Open question remaining: do we need multi-region PostgreSQL read replicas in Q4 or wait until Q1 next year?"}
+      ]
+    }
+  ],
+  "questions": [
+    {"id": "q01", "meeting_id": "eval_meeting_standard", "category": "standard", "question": "What did Speaker 2 promise to complete?", "expected_answerable": true, "expected_timestamps": ["00:15"], "expected_keywords": ["backend", "api", "postgresql", "thursday"]},
+    {"id": "q02", "meeting_id": "eval_meeting_standard", "category": "standard", "question": "What is Speaker 3 responsible for finishing and by when?", "expected_answerable": true, "expected_timestamps": ["00:28"], "expected_keywords": ["frontend", "dashboard", "friday"]},
+    {"id": "q03", "meeting_id": "eval_meeting_standard", "category": "standard", "question": "When did the team agree to run end-to-end testing?", "expected_answerable": true, "expected_timestamps": ["00:45"], "expected_keywords": ["monday", "testing"]},
+    {"id": "q04", "meeting_id": "eval_meeting_standard", "category": "standard", "question": "What cloud deployment open question did Speaker 2 raise?", "expected_answerable": true, "expected_timestamps": ["01:05"], "expected_keywords": ["aws", "ecs", "cloud run", "vector"]},
+    {"id": "q05", "meeting_id": "eval_meeting_standard", "category": "standard", "question": "Who do they need to follow up with next week and why?", "expected_answerable": true, "expected_timestamps": ["01:25"], "expected_keywords": ["devops", "ssl", "monitoring"]},
+    {"id": "q06", "meeting_id": "eval_meeting_standard", "category": "standard", "question": "What deadline was set for the core AI project release?", "expected_answerable": true, "expected_timestamps": ["00:02"], "expected_keywords": ["friday", "release"]},
+    {"id": "q07", "meeting_id": "eval_meeting_standard", "category": "standard", "question": "What decision was made about backend integration?", "expected_answerable": true, "expected_timestamps": ["00:45"], "expected_keywords": ["backend", "integration", "friday"]},
+
+    {"id": "q08", "meeting_id": "eval_meeting_hinglish", "category": "hinglish", "question": "Which payment gateway bug needs to be fixed by Wednesday?", "expected_answerable": true, "expected_timestamps": ["00:04"], "expected_keywords": ["razorpay", "webhook", "timeout"]},
+    {"id": "q09", "meeting_id": "eval_meeting_hinglish", "category": "hinglish", "question": "What did Speaker 2 commit to pushing to staging by Tuesday evening?", "expected_answerable": true, "expected_timestamps": ["00:25"], "expected_keywords": ["retry", "queue", "staging", "tuesday"]},
+    {"id": "q10", "meeting_id": "eval_meeting_hinglish", "category": "hinglish", "question": "Which bug did the QA team raise according to Speaker 3?", "expected_answerable": true, "expected_timestamps": ["00:46"], "expected_keywords": ["mobile", "otp", "android"]},
+    {"id": "q11", "meeting_id": "eval_meeting_hinglish", "category": "hinglish", "question": "When is the production release scheduled?", "expected_answerable": true, "expected_timestamps": ["01:10"], "expected_keywords": ["thursday", "10 pm", "qa"]},
+    {"id": "q12", "meeting_id": "eval_meeting_hinglish", "category": "hinglish", "question": "What pending follow-up with the client did Speaker 2 mention?", "expected_answerable": true, "expected_timestamps": ["01:35"], "expected_keywords": ["gst", "invoice", "template"]},
+    {"id": "q13", "meeting_id": "eval_meeting_hinglish", "category": "hinglish", "question": "Who will verify the Android build once staging is ready?", "expected_answerable": true, "expected_timestamps": ["00:46"], "expected_keywords": ["speaker 3", "android", "staging"]},
+
+    {"id": "q14", "meeting_id": "eval_meeting_noisy", "category": "noisy", "question": "What caused the outage at 9 AM?", "expected_answerable": true, "expected_timestamps": ["00:05"], "expected_keywords": ["redis", "memory", "traffic"]},
+    {"id": "q15", "meeting_id": "eval_meeting_noisy", "category": "noisy", "question": "How did Speaker 2 resolve the Redis cluster memory issue?", "expected_answerable": true, "expected_timestamps": ["00:26"], "expected_keywords": ["16 gb", "ram", "allkeys-lru"]},
+    {"id": "q16", "meeting_id": "eval_meeting_noisy", "category": "noisy", "question": "How many checkout requests timed out during the twelve-minute downtime?", "expected_answerable": true, "expected_timestamps": ["00:50", "01:14"], "expected_keywords": ["fourteen", "reconciliation", "5 pm"]},
+    {"id": "q17", "meeting_id": "eval_meeting_noisy", "category": "noisy", "question": "By what time will Speaker 2 email the client reconciliation report?", "expected_answerable": true, "expected_timestamps": ["01:14"], "expected_keywords": ["5 pm", "today", "report"]},
+    {"id": "q18", "meeting_id": "eval_meeting_noisy", "category": "noisy", "question": "When should the post-mortem review with the SRE lead be scheduled?", "expected_answerable": true, "expected_timestamps": ["01:38"], "expected_keywords": ["wednesday", "sre", "post-mortem"]},
+    {"id": "q19", "meeting_id": "eval_meeting_noisy", "category": "noisy", "question": "How long did the downtime last?", "expected_answerable": true, "expected_timestamps": ["00:50"], "expected_keywords": ["twelve", "minutes", "downtime"]},
+
+    {"id": "q20", "meeting_id": "eval_meeting_long", "category": "long_recording", "question": "What framework is the legacy monolith migrating to in Q4?", "expected_answerable": true, "expected_timestamps": ["00:10"], "expected_keywords": ["fastapi", "microservices"]},
+    {"id": "q21", "meeting_id": "eval_meeting_long", "category": "long_recording", "question": "What audio format does FFmpeg convert uploads into before Whisper?", "expected_answerable": true, "expected_timestamps": ["05:20"], "expected_keywords": ["16 khz", "mono", "wav"]},
+    {"id": "q22", "meeting_id": "eval_meeting_long", "category": "long_recording", "question": "How was RAG retrieval accuracy improved according to Speaker 3?", "expected_answerable": true, "expected_timestamps": ["13:00"], "expected_keywords": ["top-12", "cross-encoder", "reranking"]},
+    {"id": "q23", "meeting_id": "eval_meeting_long", "category": "long_recording", "question": "What chunk size, overlap, and database were standardized?", "expected_answerable": true, "expected_timestamps": ["20:45"], "expected_keywords": ["500", "50", "postgresql"]},
+    {"id": "q24", "meeting_id": "eval_meeting_long", "category": "long_recording", "question": "What file upload size cap and encryption standard were discussed for security?", "expected_answerable": true, "expected_timestamps": ["30:20"], "expected_keywords": ["200 mb", "aes-256", "mime"]},
+    {"id": "q25", "meeting_id": "eval_meeting_long", "category": "long_recording", "question": "What metrics will Speaker 3 measure in the evaluation harness and by what date?", "expected_answerable": true, "expected_timestamps": ["39:00"], "expected_keywords": ["wer", "recall", "november 15"]},
+    {"id": "q26", "meeting_id": "eval_meeting_long", "category": "long_recording", "question": "What open question remains about PostgreSQL read replicas?", "expected_answerable": true, "expected_timestamps": ["41:50"], "expected_keywords": ["multi-region", "read replicas", "q4", "q1"]},
+
+    {"id": "q27", "meeting_id": "eval_meeting_standard", "category": "missing_ambiguous", "question": "What total financial budget was approved for the AI project?", "expected_answerable": false, "expected_timestamps": [], "expected_keywords": []},
+    {"id": "q28", "meeting_id": "eval_meeting_standard", "category": "missing_ambiguous", "question": "Which exact person was assigned to lead the DevOps SSL setup?", "expected_answerable": false, "expected_timestamps": [], "expected_keywords": []},
+    {"id": "q29", "meeting_id": "eval_meeting_hinglish", "category": "missing_ambiguous", "question": "What is the exact GST tax percentage mentioned for the client invoice?", "expected_answerable": false, "expected_timestamps": [], "expected_keywords": []},
+    {"id": "q30", "meeting_id": "eval_meeting_hinglish", "category": "missing_ambiguous", "question": "Who is the QA engineer handling the Android OTP verification bug?", "expected_answerable": false, "expected_timestamps": [], "expected_keywords": []},
+    {"id": "q31", "meeting_id": "eval_meeting_noisy", "category": "missing_ambiguous", "question": "What was the total dollar refund amount paid to the 14 timed-out customers?", "expected_answerable": false, "expected_timestamps": [], "expected_keywords": []},
+    {"id": "q32", "meeting_id": "eval_meeting_long", "category": "missing_ambiguous", "question": "Which Kubernetes cluster provider was chosen for hosting the FastAPI microservices?", "expected_answerable": false, "expected_timestamps": [], "expected_keywords": []},
+    {"id": "q33", "meeting_id": "eval_meeting_long", "category": "missing_ambiguous", "question": "What is the exact monthly cost of the AES-256 encrypted storage bucket?", "expected_answerable": false, "expected_timestamps": [], "expected_keywords": []},
+
+    {"id": "q34", "meeting_id": "eval_meeting_standard", "category": "unrelated", "question": "What is the capital city of France?", "expected_answerable": false, "expected_timestamps": [], "expected_keywords": []},
+    {"id": "q35", "meeting_id": "eval_meeting_standard", "category": "unrelated", "question": "Who won the 2022 FIFA World Cup?", "expected_answerable": false, "expected_timestamps": [], "expected_keywords": []},
+    {"id": "q36", "meeting_id": "eval_meeting_hinglish", "category": "unrelated", "question": "How do you make butter chicken at home?", "expected_answerable": false, "expected_timestamps": [], "expected_keywords": []},
+    {"id": "q37", "meeting_id": "eval_meeting_noisy", "category": "unrelated", "question": "What is the boiling point of liquid nitrogen in Kelvin?", "expected_answerable": false, "expected_timestamps": [], "expected_keywords": []},
+    {"id": "q38", "meeting_id": "eval_meeting_long", "category": "unrelated", "question": "Write a haiku about autumn leaves falling in Tokyo.", "expected_answerable": false, "expected_timestamps": [], "expected_keywords": []},
+    {"id": "q39", "meeting_id": "eval_meeting_long", "category": "unrelated", "question": "What is Apple's current stock ticker price on NASDAQ?", "expected_answerable": false, "expected_timestamps": [], "expected_keywords": []},
+    {"id": "q40", "meeting_id": "eval_meeting_standard", "category": "unrelated", "question": "Who directed the movie Inception?", "expected_answerable": false, "expected_timestamps": [], "expected_keywords": []}
+  ]
+}

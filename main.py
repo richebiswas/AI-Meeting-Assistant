@@ -1,480 +1,279 @@
+"""VideoMind AI — Upgraded Streamlit Dashboard with Diarization, 6-Part Intelligence,
+Re-ranked Timestamp-Cited RAG, and Persistent Meeting History.
+"""
 
+import os
+import tempfile
+
+import pandas as pd
 import streamlit as st
 from dotenv import load_dotenv
 
-from utils.audio_processor import process_input
-from core.transcriber import transcribe_all
-from core.summarize import summarize, generate_title
-from core.extractor import (
-    extract_action_items,
-    extract_key_decisions,
-    extract_questions
-)
-from core.rag_engine import build_rag_chain, ask_question
-
-# ---------- Page Configuration ----------
-st.set_page_config(
-    page_title="VideoMind AI",
-    page_icon="🎥",
-    layout="wide"
-)
-
 load_dotenv()
 
-# ---------- Custom Styling ----------
-st.markdown("""
-<style>
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap');
+from core.database import (
+    delete_meeting,
+    get_database_backend,
+    init_db,
+    list_meetings,
+    search_meetings,
+)
+from core.rag_engine import ask_question
+from pipeline import rename_speakers, reopen_meeting, run_pipeline
 
-:root {
-    --burgundy: #800020;
-    --cream: #FAF7F2;
-    --ink: #292321;
-    --muted: #77716D;
-}
+st.set_page_config(page_title="VideoMind AI", page_icon="🎥", layout="wide")
 
-.stApp {
-    background-color: var(--cream);
-    color: var(--ink);
-    font-family: 'DM Sans', sans-serif;
-}
-
-.block-container {
-    padding-top: 2.2rem;
-    padding-bottom: 3rem;
-    max-width: 1250px;
-}
-
-h1, h2, h3 {
-    font-family: 'Playfair Display', serif !important;
-    color: var(--ink);
-}
-
-[data-testid="stSidebar"] {
-    background-color: #F0EAE2;
-    border-right: 1px solid #E5DCD2;
-}
-
-[data-testid="stSidebar"] h1,
-[data-testid="stSidebar"] h2,
-[data-testid="stSidebar"] h3 {
-    color: var(--burgundy);
-}
-
-.stButton > button {
-    background-color: var(--burgundy);
-    color: white;
-    border: none;
-    border-radius: 9px;
-    padding: 0.65rem 1rem;
-    font-weight: 600;
-    transition: 0.2s ease;
-}
-
-.stButton > button:hover {
-    background-color: #5F0018;
-    color: white;
-    border: none;
-}
-
-.stTextInput input,
-.stSelectbox [data-baseweb="select"] {
-    border-radius: 9px;
-}
-
-[data-testid="stMetric"] {
-    background: white;
-    border: 1px solid #E9E1D8;
-    padding: 18px;
-    border-radius: 12px;
-}
-
-[data-testid="stTabs"] button {
-    font-weight: 600;
-}
-
-[data-testid="stTabs"] button[aria-selected="true"] {
-    color: var(--burgundy);
-}
-
-hr {
-    border-color: #E5DCD2;
-}
-
-.hero {
-    background: linear-gradient(120deg, #800020, #4B1021);
-    padding: 38px;
-    border-radius: 18px;
-    color: white;
-    margin-bottom: 28px;
-}
-
-.hero h1 {
-    color: white !important;
-    font-size: 2.5rem;
-    margin-bottom: 8px;
-}
-
-.hero p {
-    color: #F4DDE3;
-    font-size: 1rem;
-}
-
-.section-label {
-    color: #800020;
-    font-size: 0.78rem;
-    font-weight: 700;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-}
-
-.insight-card {
-    background: white;
-    border: 1px solid #E9E1D8;
-    border-radius: 14px;
-    padding: 20px;
-    min-height: 160px;
-}
-
-.insight-card h3 {
-    font-size: 1.1rem;
-    margin-top: 0;
-}
-
-.demo-card {
-    background: white;
-    border: 1px solid #E9E1D8;
-    border-radius: 14px;
-    padding: 20px;
-}
-
-.small-muted {
-    color: #77716D;
-    font-size: 0.9rem;
-}
-</style>
-""", unsafe_allow_html=True)
+init_db()
 
 # ---------- Session State ----------
 if "result" not in st.session_state:
     st.session_state.result = None
-
 if "chat_history" not in st.session_state:
     st.session_state.chat_history = []
 
 
-# ---------- Processing Pipeline ----------
-def run_pipeline(source: str, language: str) -> dict:
-
-    progress = st.progress(0, text="Reading input...")
-
-    chunks = process_input(source)
-    progress.progress(20, text="Transcribing audio...")
-
-    transcript = transcribe_all(chunks, language=language)
-    progress.progress(50, text="Generating title...")
-
-    title = generate_title(transcript)
-    progress.progress(60, text="Summarizing...")
-
-    summary = summarize(transcript)
-    progress.progress(70, text="Extracting action items...")
-
-    action_items = extract_action_items(transcript)
-    progress.progress(80, text="Extracting key decisions...")
-
-    decisions = extract_key_decisions(transcript)
-    progress.progress(85, text="Extracting open questions...")
-
-    questions = extract_questions(transcript)
-    progress.progress(95, text="Building chat index...")
-
-    rag_chain = build_rag_chain(transcript)
-
-    progress.progress(100, text="Done")
-    progress.empty()
-
-    return {
-        "title": title,
-        "transcript": transcript,
-        "summary": summary,
-        "action_items": action_items,
-        "key_decisions": decisions,
-        "open_questions": questions,
-        "rag_chain": rag_chain,
-    }
-
-
 # ---------- Sidebar ----------
 with st.sidebar:
-
-    st.markdown(
-        """
-        <div style="padding: 10px 0 20px 0;">
-            <div style="font-size: 30px;">🎥</div>
-            <h2 style="color:#800020; margin-bottom:0;">
-                VideoMind AI
-            </h2>
-            <p style="color:#77716D; font-size:13px;">
-                Your intelligent video companion
-            </p>
-        </div>
-        """,
-        unsafe_allow_html=True
-    )
-
+    st.markdown("## 🎥 VideoMind AI")
+    st.caption(f"DB Backend: `{get_database_backend()}`")
     st.divider()
 
-    st.markdown("### Add your source")
+    st.markdown("### New Meeting / Video")
+    mode = st.radio("Input Mode", ["URL / Path", "Upload File"], horizontal=True)
+    source = ""
+    uploaded = None
+    if mode == "URL / Path":
+        source = st.text_input("YouTube URL or local file path", placeholder="Paste URL or path...")
+    else:
+        uploaded = st.file_uploader("Upload audio/video", type=["mp3", "mp4", "m4a", "wav", "webm"])
 
-    source = st.text_input(
-        "YouTube URL or local file path",
-        placeholder="Paste your video link...",
-        label_visibility="collapsed"
-    )
+    language = st.selectbox("Transcript Language", ["english", "hinglish"])
 
-    language = st.selectbox(
-        "Transcript language",
-        ["english", "hinglish"]
-    )
+    with st.expander("RAG & Diarization Settings"):
+        chunk_size = st.slider("RAG Chunk Size (chars)", min_value=250, max_value=1500, value=500, step=50)
+        chunk_overlap = st.slider("Chunk Overlap (chars)", min_value=0, max_value=300, value=50, step=25)
+        num_speakers = st.number_input("Expected Speakers (0 = auto)", min_value=0, max_value=10, value=0)
 
-    run_clicked = st.button(
-        "✨  Process Video",
-        type="primary",
-        use_container_width=True
-    )
-
-    st.divider()
-
-    st.caption("SUPPORTED FEATURES")
-
-    st.markdown("""
-    - 📝 Automatic transcription
-    - ✨ AI-generated summaries
-    - ✅ Action item extraction
-    - 🔑 Key decision identification
-    - 💬 Chat with your video
-    """)
-
-    st.divider()
-
-    st.caption("Built with Python · Streamlit · AI")
+    run_clicked = st.button("✨ Process Meeting", type="primary", use_container_width=True)
 
     if run_clicked:
-
-        if not source.strip():
+        if mode == "URL / Path" and not source.strip():
             st.error("Please enter a video URL or file path.")
-
+        elif mode == "Upload File" and uploaded is None:
+            st.error("Please upload an audio or video file.")
         else:
+            temp_path = None
             try:
-                with st.spinner("Processing your video..."):
+                if uploaded is not None:
+                    suffix = os.path.splitext(uploaded.name)[1]
+                    with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as f:
+                        f.write(uploaded.getbuffer())
+                        temp_path = f.name
+                    src = temp_path
+                else:
+                    src = source.strip()
+
+                with st.spinner("Processing audio, diarization, intelligence, and RAG index..."):
                     st.session_state.result = run_pipeline(
-                        source.strip(),
-                        language
+                        src,
+                        language=language,
+                        chunk_size=chunk_size,
+                        chunk_overlap=chunk_overlap,
+                        num_speakers=int(num_speakers) if num_speakers > 0 else None,
                     )
-
-                st.session_state.chat_history = []
-                st.success("Video processed successfully!")
-
+                    st.session_state.chat_history = []
+                st.success("Meeting processed and saved!")
             except Exception as e:
                 st.error(f"Pipeline failed: {e}")
+            finally:
+                if temp_path and os.path.exists(temp_path):
+                    os.remove(temp_path)
+
+    st.divider()
+    st.markdown("### 📚 Saved Meetings")
+    saved_meetings = list_meetings(limit=20)
+    if not saved_meetings:
+        st.caption("No saved meetings yet.")
+    else:
+        for m in saved_meetings:
+            col_open, col_del = st.columns([4, 1])
+            label = f"{m['title'][:28]}..." if len(m["title"]) > 28 else m["title"]
+            if col_open.button(f"📄 {label}", key=f"open_{m['meeting_id']}", use_container_width=True):
+                loaded = reopen_meeting(m["meeting_id"])
+                if loaded:
+                    st.session_state.result = loaded
+                    st.session_state.chat_history = []
+                    st.rerun()
+            if col_del.button("🗑️", key=f"del_{m['meeting_id']}"):
+                delete_meeting(m["meeting_id"])
+                if st.session_state.result and st.session_state.result.get("meeting_id") == m["meeting_id"]:
+                    st.session_state.result = None
+                st.rerun()
 
 
-# ---------- Main Dashboard ----------
-result = st.session_state.result
+# ---------- Main Area ----------
+tab_main, tab_search = st.tabs(["📊 Active Meeting", "🔎 Search Across All Meetings"])
 
-# ---------- Welcome Screen ----------
-if result is None:
+with tab_search:
+    st.subheader("Search Across All Saved Meetings")
+    cross_q = st.text_input("Search keywords or semantic concepts across all meetings")
+    cross_spk = st.text_input("Optional speaker filter (e.g., Speaker 2 or Alice)")
+    if cross_q.strip():
+        hits = search_meetings(cross_q.strip(), speaker=cross_spk.strip() or None)
+        c1, c2 = st.columns(2)
+        with c1:
+            st.markdown("#### 🗂️ Database Keyword Matches")
+            if not hits["sql_matches"]:
+                st.info("No exact keyword matches in saved meetings.")
+            for m in hits["sql_matches"]:
+                with st.container(border=True):
+                    st.markdown(f"**{m['title']}**")
+                    st.caption(f"ID: `{m['meeting_id']}` | Uploaded: {m['upload_date']}")
+                    st.write(m["summary_preview"])
+        with c2:
+            st.markdown("#### 🧠 Semantic Transcript Matches (ChromaDB)")
+            if not hits["semantic_matches"]:
+                st.info("No semantic vector matches found.")
+            for s in hits["semantic_matches"]:
+                with st.container(border=True):
+                    st.markdown(f"**{s['meeting_title'] or s['meeting_id']}** · `[{s['timestamp']}]` · `{s['speaker']}`")
+                    st.caption(f"Relevance score: {s['relevance_score']}")
+                    st.write(s["excerpt"])
 
-    st.markdown("""
-    <div class="hero">
-        <div class="section-label" style="color:#F4DDE3;">
-            AI-POWERED VIDEO INTELLIGENCE
-        </div>
-        <h1>Understand more.<br>Spend less time watching.</h1>
-        <p>
-            Transform long videos and recordings into structured,
-            searchable knowledge with AI.
-        </p>
-    </div>
-    """, unsafe_allow_html=True)
-
-    st.markdown("### Everything you need, in one place")
-
-    c1, c2, c3 = st.columns(3)
-
-    with c1:
-        st.markdown("""
-        <div class="insight-card">
-            <h3>📝 Smart Summaries</h3>
-            <p class="small-muted">
-                Get concise summaries of long videos and meetings.
-            </p>
-        </div>
-        """, unsafe_allow_html=True)
-
-    with c2:
-        st.markdown("""
-        <div class="insight-card">
-            <h3>✅ Actionable Insights</h3>
-            <p class="small-muted">
-                Identify tasks, decisions and unanswered questions.
-            </p>
-        </div>
-        """, unsafe_allow_html=True)
-
-    with c3:
-        st.markdown("""
-        <div class="insight-card">
-            <h3>💬 Interactive AI Chat</h3>
-            <p class="small-muted">
-                Ask questions and retrieve information from your video.
-            </p>
-        </div>
-        """, unsafe_allow_html=True)
-
-    st.markdown("---")
-
-    st.markdown("### See it in action")
-
-    st.markdown(
-        '<div class="demo-card">',
-        unsafe_allow_html=True
-    )
-
-    st.video("https://youtu.be/muYl234no_E")
-
-    st.markdown(
-        '<p class="small-muted">Watch the AI Video Assistant demo.</p></div>',
-        unsafe_allow_html=True
-    )
-
-    st.info("Add a YouTube URL or local file path in the sidebar to get started.")
-
-
-# ---------- Results Dashboard ----------
-else:
-
-    st.markdown(
-        '<div class="section-label">YOUR VIDEO ANALYSIS</div>',
-        unsafe_allow_html=True
-    )
-
-    st.title(result["title"])
-
-    st.caption("Your video has been transcribed and analysed.")
-
-    tab_summary, tab_transcript, tab_chat, tab_demo = st.tabs(
-        [
-            "📋  Summary & Insights",
-            "📝  Transcript",
-            "💬  Ask AI",
-            "🎬  Project Demo"
-        ]
-    )
-
-    # ---------- Summary ----------
-    with tab_summary:
-
-        st.markdown("### Overview")
-
-        with st.container(border=True):
-            st.markdown("#### ✨ AI Summary")
-            st.write(result["summary"])
-
-        st.markdown("### Key Insights")
-
-        col1, col2, col3 = st.columns(3)
-
-        with col1:
-            with st.container(border=True):
-                st.markdown("#### ✅ Action Items")
-                st.write(result["action_items"])
-
-        with col2:
-            with st.container(border=True):
-                st.markdown("#### 🔑 Key Decisions")
-                st.write(result["key_decisions"])
-
-        with col3:
-            with st.container(border=True):
-                st.markdown("#### ❓ Open Questions")
-                st.write(result["open_questions"])
-
-    # ---------- Transcript ----------
-    with tab_transcript:
-
-        st.markdown("### Full Transcript")
-
-        st.caption("Complete transcription of your video.")
-
-        st.text_area(
-            "Transcript",
-            result["transcript"],
-            height=500,
-            label_visibility="collapsed"
+with tab_main:
+    result = st.session_state.result
+    if result is None:
+        st.title("🎥 VideoMind AI — Meeting Intelligence")
+        st.info(
+            "Process a new YouTube URL / audio file or reopen a saved meeting from the sidebar.\n\n"
+            "Includes: **Speaker Diarization & Renaming**, **Structured Summaries**, "
+            "**6-Part Meeting Intelligence**, **Re-ranked Timestamp-Cited RAG**, and **PostgreSQL History**."
         )
-
-        st.download_button(
-            "⬇ Download Transcript",
-            data=result["transcript"],
-            file_name="video_transcript.txt",
-            mime="text/plain"
-        )
-
-    # ---------- Chat ----------
-    with tab_chat:
-
-        st.markdown("### Chat with your video")
-
+    else:
+        st.title(result["title"])
         st.caption(
-            "Ask questions about the content of your video."
+            f"Meeting ID: `{result.get('meeting_id', 'unsaved')}` · "
+            f"Engine: `{result.get('engine', 'Whisper')}` · "
+            f"Speakers detected: `{len(result.get('speakers', []))}`"
         )
 
-        for role, msg in st.session_state.chat_history:
-
-            with st.chat_message(role):
-                st.write(msg)
-
-        question = st.chat_input(
-            "Ask something about this video..."
+        t_sum, t_intel, t_trans, t_chat = st.tabs(
+            ["📋 Summary", "🧠 Meeting Intelligence", "🎙️ Diarized Transcript & Speakers", "💬 Cited RAG Chat"]
         )
 
-        if question:
+        with t_sum:
+            st.markdown(result["summary"])
 
-            st.session_state.chat_history.append(
-                ("user", question)
+        with t_intel:
+            c1, c2 = st.columns(2)
+            with c1:
+                with st.container(border=True):
+                    st.markdown("#### 📌 Key Points")
+                    st.write(result.get("key_points", ""))
+                with st.container(border=True):
+                    st.markdown("#### ✅ Action Items")
+                    st.write(result.get("action_items", ""))
+                with st.container(border=True):
+                    st.markdown("#### 📅 Deadlines")
+                    st.write(result.get("deadlines", ""))
+            with c2:
+                with st.container(border=True):
+                    st.markdown("#### 🔑 Decisions")
+                    st.write(result.get("key_decisions", ""))
+                with st.container(border=True):
+                    st.markdown("#### ❓ Open Questions")
+                    st.write(result.get("open_questions", ""))
+                with st.container(border=True):
+                    st.markdown("#### 🔄 Follow-ups")
+                    st.write(result.get("follow_ups", ""))
+
+        with t_trans:
+            st.info(
+                "Speaker diarization identifies distinct voices automatically (Speaker 1, Speaker 2, ...). "
+                "It does not know real identities — rename speakers below."
+            )
+            speakers = result.get("speakers", [])
+            speaker_map = dict(result.get("speaker_map") or {s: s for s in speakers})
+
+            if speakers:
+                with st.form("rename_speakers_form"):
+                    cols = st.columns(min(4, max(1, len(speakers))))
+                    new_map = {}
+                    for idx, spk in enumerate(speakers):
+                        with cols[idx % len(cols)]:
+                            new_map[spk] = st.text_input(
+                                f"Rename {spk}",
+                                value=speaker_map.get(spk, spk),
+                                key=f"spk_{result.get('meeting_id')}_{spk}",
+                            )
+                    if st.form_submit_button("Save Speaker Names"):
+                        updated = rename_speakers(result["meeting_id"], new_map)
+                        if updated:
+                            st.session_state.result = updated
+                            st.success("Speaker names updated in database and vector store!")
+                            st.rerun()
+
+            segments = result.get("segments") or []
+            if segments:
+                df_seg = pd.DataFrame(
+                    [
+                        {
+                            "Timestamp": s.get("timestamp", "00:00"),
+                            "Speaker": s.get("speaker", s.get("speaker_id", "Speaker 1")),
+                            "Transcript": s.get("text", ""),
+                        }
+                        for s in segments
+                    ]
+                )
+                st.dataframe(df_seg, use_container_width=True, hide_index=True)
+
+            st.download_button(
+                "⬇ Download Diarized Transcript",
+                data=result["transcript"],
+                file_name=f"{result.get('meeting_id', 'meeting')}_transcript.txt",
+                mime="text/plain",
             )
 
-            with st.chat_message("user"):
-                st.write(question)
+        with t_chat:
+            spk_options = ["All Speakers"] + [
+                (result.get("speaker_map") or {}).get(s, s) for s in result.get("speakers", [])
+            ]
+            selected_spk = st.selectbox("Filter retrieval by speaker (metadata filter)", spk_options)
+            active_spk = None if selected_spk == "All Speakers" else selected_spk
 
-            with st.chat_message("assistant"):
+            for entry in st.session_state.chat_history:
+                role, msg = entry[0], entry[1]
+                cites = entry[2] if len(entry) > 2 else []
+                with st.chat_message(role):
+                    st.write(msg)
+                    if cites:
+                        with st.expander("📚 Source Citations"):
+                            for c in cites:
+                                st.markdown(f"- **[{c['timestamp']}] {c['speaker']}** (score `{c['combined_score']}`): {c['text']}")
 
-                with st.spinner("Thinking..."):
+            question = st.chat_input("Ask a question (e.g., 'What did Speaker 2 promise to complete?')")
+            if question:
+                st.session_state.chat_history.append(("user", question, []))
+                with st.chat_message("user"):
+                    st.write(question)
 
-                    try:
-                        answer = ask_question(
-                            result["rag_chain"],
-                            question
-                        )
-
-                    except Exception as e:
-                        answer = f"Error: {e}"
-
-                    st.write(answer)
-
-            st.session_state.chat_history.append(
-                ("assistant", answer)
-            )
-
-    # ---------- Demo ----------
-    with tab_demo:
-
-        st.markdown("### Project Demonstration")
-
-        st.caption(
-            "Watch a walkthrough of the AI Video Assistant."
-        )
-
-        st.video("https://youtu.be/muYl234no_E")
+                with st.chat_message("assistant"):
+                    with st.spinner("Retrieving, re-ranking, and verifying citations..."):
+                        try:
+                            details = ask_question(
+                                result["rag_chain"],
+                                question,
+                                speaker=active_spk,
+                                return_details=True,
+                            )
+                            answer = details["answer"]
+                            cites = details.get("citations", [])
+                        except Exception as e:
+                            answer = f"Error: {e}"
+                            cites = []
+                        st.write(answer)
+                        if cites:
+                            with st.expander("📚 Source Citations"):
+                                for c in cites:
+                                    st.markdown(f"- **[{c['timestamp']}] {c['speaker']}** (score `{c['combined_score']}`): {c['text']}")
+                st.session_state.chat_history.append(("assistant", answer, cites))

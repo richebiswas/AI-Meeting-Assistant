@@ -1,22 +1,20 @@
 # ==============================
 # AI Meeting Assistant
-# Python 3.11 recommended
+# Python 3.11+ recommended
 # ==============================
-#install dependencies
-
 sarvamai
-# Streamlit UI
 streamlit
 
 # YouTube / audio downloading
 yt-dlp[default]
 deno>=2.6.6
 
-# Local Whisper transcription
+# Local Whisper transcription & Diarization
 openai-whisper
-
-# PyTorch - Whisper backend
 torch
+scipy
+scikit-learn
+pydub
 
 # ==============================
 # LangChain / LCEL
@@ -29,32 +27,25 @@ langchain-google-genai
 langchain-groq
 
 # ==============================
-# RAG / Vector Database
+# RAG / Vector Database / Re-ranking
 # ==============================
 chromadb
 langchain-chroma
-
-# HuggingFace embeddings
 sentence-transformers
 langchain-huggingface
 transformers
 
 # ==============================
-# Hindi -> English translation
+# PostgreSQL & Persistence
+# ==============================
+sqlalchemy>=2.0
+psycopg2-binary
+pydantic>=2.0
+
+# ==============================
+# Utilities
 # ==============================
 deep-translator
-
-# ==============================
-# Environment variables
-# ==============================
 python-dotenv
-
-# ==============================
-# PDF export
-# ==============================
 reportlab
-
-
-
-pydub
-
+pandas

@@ -7,18 +7,20 @@
 
 [![Watch the demo](https://img.youtube.com/vi/muYl234no_E/hqdefault.jpg)](https://youtu.be/muYl234no_E)
 
-[![Python](https://img.shields.io/badge/Python-3.10%20%7C%203.11-blue.svg)](https://www.python.org/)
+[![Python](https://img.shields.io/badge/Python-3.11%2B-blue.svg)](https://www.python.org/)
 [![LangChain](https://img.shields.io/badge/Framework-LangChain%20LCEL-green.svg)](https://python.langchain.com/)
 [![Whisper](https://img.shields.io/badge/STT-OpenAI%20Whisper%20%7C%20Sarvam%20AI-orange.svg)](https://github.com/openai/whisper)
 [![LLM](https://img.shields.io/badge/LLM-Gemini%203.6%20Flash%20%7C%20Groq-purple.svg)](https://groq.com/)
 [![VectorDB](https://img.shields.io/badge/VectorDB-ChromaDB-red.svg)](https://www.trychroma.com/)
+[![Database](https://img.shields.io/badge/Database-PostgreSQL%20%7C%20SQLAlchemy-336791.svg)](https://www.postgresql.org/)
 
-An end-to-end intelligent meeting analysis and retrieval system that processes audio files and YouTube videos into structured meeting minutes, actionable insights, and an interactive **Retrieval-Augmented Generation (RAG)** chat assistant.
+An end-to-end AI meeting intelligence and retrieval platform that transforms YouTube videos and local audio/video recordings into **speaker-diarized transcripts**, **structured summaries**, **6-part meeting intelligence**, **timestamp-cited RAG Q&A**, and persistent **PostgreSQL meeting history**, backed by a **40-question evaluation harness**.
 
 ---
 
 ## 📌 Table of Contents
 
+- [Live Demo & Video](#-live-demo--video)
 - [Overview](#-overview)
 - [Key Features](#-key-features)
 - [System Architecture](#-system-architecture)
@@ -28,13 +30,7 @@ An end-to-end intelligent meeting analysis and retrieval system that processes a
 - [Prerequisites](#-prerequisites)
 - [Installation & Setup](#-installation--setup)
 - [Usage](#-usage)
-  - [1. CLI Pipeline & Interactive Chat](#1-running-the-cli-pipeline)
-  - [2. Streamlit Web Interface](#2-running-the-streamlit-ui)
-- [How It Works Under the Hood](#-how-it-works-under-the-hood)
-  - [Audio Pre-processing](#audio-pre-processing)
-  - [Dual-Engine Speech-to-Text](#dual-engine-speech-to-text)
-  - [Map-Reduce Summarization & Insights](#map-reduce-summarization--insights)
-  - [RAG & ChromaDB Vector Store](#rag--chromadb-vector-store)
+- [Evaluation & Reliability Benchmarks](#-evaluation--reliability-benchmarks)
 - [Roadmap](#-roadmap)
 - [License](#-license)
 
@@ -42,31 +38,31 @@ An end-to-end intelligent meeting analysis and retrieval system that processes a
 
 ## 🚀 Overview
 
-Long meetings and video lectures create hours of unstructured audio that are difficult to review. The **AI Meeting Assistant** automates this workflow:
-1. Downloads audio from YouTube URLs or ingests local media files.
-2. Standardizes audio into **16 kHz Mono WAV** and slices it into manageable 10-minute chunks.
-3. Transcribes speech accurately using **OpenAI Whisper** (English) or **Sarvam AI** (Hinglish / Indic code-switching).
-4. Generates professional titles, Map-Reduce bulleted summaries, and structured outputs (Action Items, Key Decisions, Open Questions) via **Gemini 3.6 Flash**.
-5. Embeds transcripts locally into a persistent **ChromaDB** vector store using **HuggingFace `all-MiniLM-L6-v2`**.
-6. Delivers ultra-low-latency, grounded conversational Q&A over the meeting context powered by **Groq**.
+Long meetings and technical recordings create hours of unstructured audio that are slow to review and easy to misremember. The **AI Meeting Assistant** automates the full lifecycle:
+1. **Ingests & Standardizes Audio**: Downloads YouTube audio (`yt-dlp`) or loads local media (`mp3`, `mp4`, `m4a`, `wav`, `webm`), converts via FFmpeg/`pydub` to **16 kHz Mono WAV**, and slices into 10-minute chunks.
+2. **Transcribes & Diarizes Speakers**: Routes English to local **OpenAI Whisper (`small`)** and Hinglish to **Sarvam AI (`saaras:v4`)**, attaching timestamps (`[MM:SS]`) and speaker labels (`Speaker 1`, `Speaker 2`, ...) via local acoustic clustering (or optional `pyannote.audio`), with full support for **speaker renaming**.
+3. **Generates Structured Summaries & 6-Part Intelligence**: Uses **Gemini 3.6 Flash** (with Groq fallback) to produce a structured summary (`Meeting Summary`, `Key Discussion Points`, `Decisions`, and an `Action Items` table) plus 6 grounded extractors that never invent unmentioned owners or deadlines.
+4. **Indexes for Re-Ranked, Cited RAG Q&A**: Groups timestamped speaker turns into configurable overlapping chunks, stores them in **ChromaDB (`cosine`)** with **HuggingFace `all-MiniLM-L6-v2`**, re-ranks candidates (`CrossEncoder` / hybrid lexical+semantic scorer), enforces a pre-LLM unanswerable-question gate, and answers via **Groq (`openai/gpt-oss-20b`)** with `[MM:SS]` citations.
+5. **Persists Meeting History**: Stores meetings, transcripts, speaker maps, structured intelligence, and Chroma embedding references in **PostgreSQL** via SQLAlchemy 2.0 (with automatic local SQLite fallback), supporting reopening past meetings and cross-meeting search.
 
 ---
 
 ## ✨ Key Features
 
-- **Multi-Source Ingestion**: Paste any YouTube URL or provide a local audio/video file path.
-- **Audio Standardization**: Automatic conversion to 16 kHz Mono WAV using `yt-dlp`, `pydub`, and FFmpeg.
-- **Dual STT Engine**:
-  - **Local Whisper (`small`)**: Fast, offline, private, and zero API cost for English audio.
-  - **Sarvam AI (`saaras:v4`)**: Specialized transcription and translation for Hinglish code-mixed discussions.
-- **Long-Form Audio Chunking**: Automatically segments long recordings into 10-minute windows (and 25s micro-pieces for Sarvam) to avoid memory crashes and token limits.
-- **Map-Reduce Summarization**: Overcomes context window bottlenecks by summarizing chunks in parallel before synthesizing the final executive summary.
-- **Actionable Insight Extraction**: Automatically identifies:
-  - ✅ **Action Items** (with assigned owners and deadlines)
-  - 🔑 **Key Decisions**
-  - ❓ **Open Questions & Follow-ups**
-- **Strictly Grounded RAG Chat**: Ask specific questions about the meeting. System prompts prevent hallucination by strictly restricting answers to the transcript context.
-- **Decoupled Architecture**: Clean separation between core AI logic, media utilities, execution pipelines, and UI layers.
+- **Speaker Diarization & Renaming (`core/diarizer.py`)**:
+  - Identifies distinct voices using MFCC + delta + spectral centroid + ZCR voice embeddings and cosine `AgglomerativeClustering` (plus optional `pyannote.audio`).
+  - Lets users rename `Speaker 1`, `Speaker 2`, etc. to real names and updates both the database and ChromaDB vectors.
+- **Structured Meeting Summarization (`core/summarize.py`)**:
+  - Map-Reduce summarization with Pydantic validation outputting Narrative Summary, Key Discussion Points, Decisions, and Action Items (`Task | Owner | Deadline`).
+- **6-Part Grounded Meeting Intelligence (`core/extractor.py`)**:
+  - Dedicated concurrent extractors for **Key Points**, **Action Items**, **Deadlines**, **Decisions**, **Open Questions**, and **Follow-ups** with strict anti-hallucination rules (`"Not specified"` when omitted).
+- **Upgraded RAG Pipeline (`core/vector_store.py`, `core/rag_engine.py`)**:
+  - Configurable `chunk_size` & `chunk_overlap` preserving segment timestamps and speakers.
+  - Metadata filtering (`meeting_id`, `speaker`, `start_sec`/`end_sec`), two-stage semantic retrieval + re-ranking, inline `[MM:SS]` source citations, and pre-LLM refusal gating for unrelated or missing-info questions.
+- **PostgreSQL Meeting History & Cross-Meeting Search (`core/database.py`)**:
+  - Reopen any saved meeting without re-transcribing, or search across all stored meetings using both SQL keyword matching and Chroma semantic search.
+- **Evaluation & Reliability Suite (`eval/`)**:
+  - 40-question dataset across standard, Hinglish, noisy, long (45-min), missing/ambiguous, and unrelated queries + 5 ASR WER pairs.
 
 ---
 
@@ -74,35 +70,36 @@ Long meetings and video lectures create hours of unstructured audio that are dif
 
 ```mermaid
 flowchart TD
-    A["Input: YouTube URL or Local Audio File"] --> B["utils/audio_processor.py"]
+    A["Input: YouTube URL or Local Media"] --> B["utils/audio_processor.py"]
     B --> C["16 kHz Mono WAV (yt-dlp + FFmpeg)"]
-    C --> D["10-Minute Audio Chunks (pydub)"]
-    D --> E["core/transcriber.py"]
-    
-    subgraph STT_Engine_Selection ["STT Engine Selection"]
-        E --> F["Local Whisper (small) - English"]
-        E --> G["Sarvam AI API (saaras:v4) - Hinglish"]
+    C --> D["10-Minute Chunks (pydub)"]
+    D --> E["core/transcriber.py + core/diarizer.py"]
+
+    subgraph STT_and_Diarization ["STT & Speaker Diarization"]
+        E --> F["Whisper (small) - English"]
+        E --> G["Sarvam AI (saaras:v4) - Hinglish"]
     end
-    
-    F --> H["Full Text Transcript"]
+
+    F --> H["Timestamped Diarized Segments"]
     G --> H
-    
+
     H --> I["pipeline.py Orchestrator"]
-    
+
     I --> J["core/summarize.py (Gemini 3.6 Flash)"]
-    J --> K["Title & Map-Reduce Summary"]
-    
+    J --> K["Structured Summary & Action Table"]
+
     I --> L["core/extractor.py (Gemini 3.6 Flash)"]
-    L --> M["Action Items, Decisions, Questions"]
-    
+    L --> M["6-Part Meeting Intelligence"]
+
     I --> N["core/vector_store.py (all-MiniLM-L6-v2)"]
-    N --> O["ChromaDB Vector Store"]
-    
-    O --> P["core/rag_engine.py (Groq API: gpt-oss-20b)"]
-    P --> Q["Interactive RAG Chat Chain"]
+    N --> O["ChromaDB (Cosine + Metadata)"]
+
+    O --> P["core/rag_engine.py (Reranker + Groq)"]
+    P --> Q["Cited RAG Chat & Refusal Gate"]
+
+    I --> R["core/database.py (PostgreSQL / SQLAlchemy)"]
+    R --> S["Saved History & Cross-Meeting Search"]
 ```
-
-
 
 ---
 
@@ -111,20 +108,30 @@ flowchart TD
 ```text
 Video Agent/
 ├── core/
-│   ├── extractor.py         # Extracts Action Items, Decisions, and Open Questions
-│   ├── rag_engine.py        # LCEL RAG chain assembly and Groq Q&A engine
-│   ├── summarize.py         # Title generation & Map-Reduce summarization
-│   ├── transcriber.py       # Speech-to-Text router (Local Whisper / Sarvam AI)
-│   └── vector_store.py      # ChromaDB setup and HuggingFace embedding indexing
+│   ├── database.py          # SQLAlchemy 2.0 PostgreSQL/SQLite persistence & search
+│   ├── diarizer.py          # Acoustic speaker diarization, timestamps & renaming
+│   ├── extractor.py         # 6-part grounded meeting intelligence extractors
+│   ├── rag_engine.py        # Two-stage retrieval, reranker, citations & refusal gate
+│   ├── summarize.py         # Map-Reduce structured summary & title generation
+│   ├── transcriber.py       # Whisper & Sarvam AI structured transcription router
+│   └── vector_store.py      # Segment-aware ChromaDB chunking & metadata filtering
 ├── utils/
-│   └── audio_processor.py   # YouTube download, 16 kHz mono conversion, chunking
-├── downloads/               # Directory for downloaded audio and processed chunks
-├── vector_db/               # Persistent ChromaDB sqlite3 database and vector index
-├── pipeline.py              # Headless pipeline orchestrator & interactive CLI
-├── main.py                  # Streamlit web UI application
-├── packages.txt             # Linux system dependencies (ffmpeg)
-├── requirements.txt         # Python package dependencies
-├── .env                     # API keys and environment variables (ignored in git)
+│   └── audio_processor.py   # YouTube download, 16 kHz mono WAV conversion & chunking
+├── eval/
+│   ├── dataset.json         # 40-question eval benchmark + 5 ASR WER pairs
+│   ├── metrics.py           # WER, Recall@K, Faithfulness, Citation Accuracy, Latency
+│   ├── run_eval.py          # Offline & live evaluation runner
+│   └── results/             # Latest JSON & Markdown evaluation reports
+├── tests/
+│   └── test_upgrades.py     # Unit & integration tests (diarization, RAG, DB, metrics)
+├── .streamlit/
+│   └── config.toml          # Streamlit upload limits & watcher configuration
+├── docker-compose.yml       # PostgreSQL 16 service for local/prod persistence
+├── pipeline.py              # Headless pipeline orchestrator & CLI
+├── main.py                  # Streamlit dashboard UI
+├── packages.txt             # System dependencies (ffmpeg)
+├── requirements.txt         # Python dependencies
+├── .env.example             # Environment variables template
 └── README.md                # Project documentation
 ```
 
@@ -134,28 +141,23 @@ Video Agent/
 
 | Category | Tools & Libraries |
 | :--- | :--- |
-| **Language** | Python 3.10+ / 3.11 |
-| **Orchestration & LCEL** | LangChain Core, LangChain Community |
-| **Audio Processing** | FFmpeg, `pydub`, `yt-dlp` |
-| **Speech-to-Text (STT)** | OpenAI Whisper (`openai-whisper`), Sarvam AI SDK (`sarvamai`) |
-| **Generative LLMs** | Google Gemini 3.6 Flash (`langchain-google-genai`), Groq (`langchain-groq`) |
-| **Embeddings** | HuggingFace `sentence-transformers` (`all-MiniLM-L6-v2`, 384 dimensions) |
-| **Vector Database** | ChromaDB (`chromadb`, `langchain-chroma`) |
-| **User Interface** | Streamlit (CLI & upcoming FastAPI backend) |
+| **Language** | Python 3.11+ |
+| **Orchestration** | LangChain Core / LCEL, Pydantic v2 |
+| **Audio & Diarization** | FFmpeg, `pydub`, `yt-dlp`, `scipy`, `scikit-learn`, optional `pyannote.audio` |
+| **Speech-to-Text** | OpenAI Whisper (`openai-whisper`), Sarvam AI (`sarvamai`) |
+| **LLMs** | Google Gemini 3.6 Flash (`langchain-google-genai`), Groq (`langchain-groq`) |
+| **Embeddings & Reranking** | HuggingFace `all-MiniLM-L6-v2`, `CrossEncoder` (`ms-marco-MiniLM-L-6-v2`) |
+| **Vector & Relational DB** | ChromaDB (`langchain-chroma`), PostgreSQL + SQLAlchemy 2.0 (`psycopg2-binary`) |
+| **UI & Testing** | Streamlit, `unittest`, custom `eval/` benchmark suite |
 
 ---
 
 ## 📋 Prerequisites
 
-1. **Python 3.10 or 3.11** installed.
-2. **FFmpeg** installed and accessible in your system's PATH.
-   - **Windows**: Install via `winget install Gyan.FFmpeg` or `choco install ffmpeg`.
-   - **macOS**: `brew install ffmpeg`
-   - **Linux/Ubuntu**: `sudo apt update && sudo apt install -y ffmpeg`
-3. API Keys:
-   - **Google Gemini API Key** (Required for summarization and extraction)
-   - **Groq API Key** (Required for RAG chat responses)
-   - **Sarvam AI API Key** (Optional, required if processing Hinglish audio)
+1. **Python 3.11+**
+2. **FFmpeg** available in system `PATH` (`winget install Gyan.FFmpeg` / `brew install ffmpeg` / `apt install ffmpeg`)
+3. **Docker Desktop** (optional, for running local PostgreSQL via `docker compose up -d`)
+4. API keys for **Google Gemini** (`GOOGLE_API_KEY`), **Groq** (`GROQ_API_KEY`), and optionally **Sarvam AI** (`SARVAM_API_KEY` for Hinglish).
 
 ---
 
@@ -164,18 +166,13 @@ Video Agent/
 1. **Clone the repository:**
    ```bash
    git clone https://github.com/richebiswas/AI-Meeting-Assistant.git
-   cd "Video Agent"
+   cd AI-Meeting-Assistant
    ```
 
 2. **Create and activate a virtual environment:**
-   ```bash
-   # Windows (PowerShell)
+   ```powershell
    python -m venv .venv
-   .venv\Scripts\Activate.ps1
-
-   # Linux / macOS
-   python3 -m venv .venv
-   source .venv/bin/activate
+   .\.venv\Scripts\Activate.ps1
    ```
 
 3. **Install dependencies:**
@@ -184,94 +181,69 @@ Video Agent/
    pip install -r requirements.txt
    ```
 
-4. **Configure Environment Variables:**
-   Create a `.env` file in the root directory:
-   ```env
-   # LLM API Keys
-   GOOGLE_API_KEY=your_gemini_api_key_here
-   GROQ_API_KEY=your_groq_api_key_here
+4. **Start PostgreSQL (Optional — falls back to SQLite automatically if omitted):**
+   ```bash
+   docker compose up -d
+   ```
 
-   # Sarvam AI (for Hinglish STT)
-   SARVAM_API_KEY=your_sarvam_api_key_here
-   SARVAM_MODEL=saaras:v4
-
-   # Whisper Configuration (Optional: tiny, base, small, medium, large)
-   WHISPER_MODEL=small
+5. **Configure Environment Variables:**
+   Copy `.env.example` to `.env` and fill in your API keys and `DATABASE_URL`:
+   ```bash
+   cp .env.example .env
    ```
 
 ---
 
 ## 🖥️ Usage
 
-### 1. Running the CLI Pipeline
-
-For automated headless execution or terminal-based chat:
-
+### 1. Headless CLI Pipeline
 ```bash
 python pipeline.py
 ```
+Supports processing a new YouTube URL or local file, reopening saved meetings, searching across all meetings, renaming speakers, and querying via cited RAG chat (prefix `@Speaker 2:` to filter retrieval by speaker).
 
-**Workflow:**
-1. Enter a YouTube URL (e.g. `https://www.youtube.com/watch?v=...`) or a local audio path (e.g. `sample.mp3`).
-2. Choose language: `english` (default) or `hinglish`.
-3. The pipeline will download, process, transcribe, summarize, and display all insights in the terminal.
-4. You will immediately enter an interactive chat loop (`You: `) to ask questions grounded directly in the meeting transcript. Type `exit` or `q` to quit.
-
-### 2. Running the Streamlit UI
-
-To launch the graphical web dashboard:
-
+### 2. Streamlit Web Dashboard
 ```bash
 streamlit run main.py
 ```
+Provides tabs for **Summary**, **6-Part Meeting Intelligence**, **Diarized Transcript & Speaker Renaming**, **Cited RAG Chat**, **Saved Meetings Sidebar**, and **Cross-Meeting Search**.
 
-Features in the UI:
-- **Sidebar**: Input video/audio source, select language, and monitor processing progress.
-- **Tab 1: 📋 Summary & Insights**: Title, executive summary, action items, key decisions, and open questions.
-- **Tab 2: 📝 Full Transcript**: Complete raw transcript with review and copy options.
-- **Tab 3: 💬 Chat**: Multi-turn chat interface to query the meeting using RAG.
+### 3. Running Tests & Evaluation Suite
+```bash
+# Unit & integration tests
+python -m unittest discover -s tests -v
+
+# 40-question evaluation benchmark (offline retrieval/refusal or live LLM mode)
+python -m eval.run_eval --mode offline --k 5
+python -m eval.run_eval --mode live --k 5
+```
 
 ---
 
-## 🔬 How It Works Under the Hood
+## 📊 Evaluation & Reliability Benchmarks
 
-### Audio Pre-processing
-- Incoming audio is re-sampled to **16,000 Hz** and downmixed to a **single channel (mono)**.
-- **Why 16 kHz Mono?**
-  - Speech frequencies fall well below 8 kHz. By the Nyquist-Shannon sampling theorem, 16 kHz captures all vocal harmonics while eliminating unnecessary high-frequency noise.
-  - Whisper's internal log-Mel spectrogram feature extractor natively expects 16 kHz single-channel input. Pre-converting minimizes runtime memory spikes and CPU compute.
-- Files are sliced into 10-minute segments using `pydub` to prevent Out-Of-Memory (OOM) errors.
+Evaluated via `python -m eval.run_eval --mode live --k 5` (Groq `openai/gpt-oss-20b`, `all-MiniLM-L6-v2` embeddings, `chunk_size=350`, `overlap=50`, 40 questions across 4 recordings + 5 ASR WER samples):
 
-### Dual-Engine Speech-to-Text
-- **English**: Processed locally via OpenAI Whisper (`small` model). Zero API costs, complete data privacy, and robust accuracy in noisy environments.
-- **Hinglish**: Sliced into 25-second micro-pieces and dispatched to Sarvam AI's `saaras:v4` model in `mode="translate"`, which accurately converts mixed Hindi-English colloquial audio into clear English text.
-
-### Map-Reduce Summarization & Insights
-- Transcripts exceeding prompt context limits are chunked via `RecursiveCharacterTextSplitter` (3,000 characters, 200 overlap).
-- **Map Phase**: Each chunk is summarized individually by Gemini 3.6 Flash.
-- **Reduce Phase**: Partial summaries are consolidated into a structured, bulleted executive summary.
-- Dedicated extraction chains isolate Action Items, Key Decisions, and Unresolved Questions with zero cross-task prompt dilution.
-
-### RAG & ChromaDB Vector Store
-- Transcripts are split into small 500-character chunks with a 50-character overlap.
-- Each chunk is embedded locally on CPU using `sentence-transformers/all-MiniLM-L6-v2` (384 dimensions) and stored in ChromaDB (`vector_db/`).
-- When a user asks a question:
-  1. The question is embedded and compared against stored vectors using similarity search ($k=4$).
-  2. The top 4 chunks are formatted into a context payload.
-  3. Groq's high-speed inference engine (`openai/gpt-oss-20b`) formulates an answer strictly from the retrieved context.
+| Metric | Result | Notes |
+| :--- | :---: | :--- |
+| **Word Error Rate (WER)** | **9.66%** | Across clean, noisy, Hinglish, and long technical ASR samples |
+| **Retrieval Recall@5** | **100.00%** | 26/26 answerable questions across standard, Hinglish, noisy, and 45-min meetings |
+| **Citation Accuracy** | **97.50%** | 100% on standard, Hinglish, noisy, long, and unrelated; 85.71% on missing/ambiguous |
+| **Unanswerable Refusal Accuracy** | **92.86%** | 100% refusal on unrelated queries (`24.92 ms` mean via pre-LLM gate); 85.71% on missing info |
+| **Answer Faithfulness** | **87.07%** | Grounded token overlap + refusal correctness across all 40 questions |
+| **Query Latency** | **3.53 s mean** | `2.41 s` P50 (`24.92 ms` on pre-LLM gated unrelated questions) |
 
 ---
 
 ## 🗺️ Roadmap
 
-- [ ] **FastAPI Backend**: Migrate the orchestration layer into asynchronous REST and WebSocket endpoints.
-- [ ] **Modern Frontend**: Build a responsive HTML/CSS/JavaScript or React web application.
-- [ ] **Speaker Diarization**: Integrate `pyannote.audio` to tag speaker identities (`[Speaker 1]`, `[Speaker 2]`).
-- [ ] **Voice Activity Detection (VAD)**: Replace fixed 10-minute audio slicing with dynamic silence detection (Silero VAD).
-- [ ] **Export to PDF/Notion**: One-click export of formatted meeting summaries and action items.
+- [ ] **FastAPI Backend**: Expose `pipeline.py` and `core/*` as async REST & WebSocket endpoints.
+- [ ] **HTML/CSS/JS Frontend**: Custom web UI decoupled from Streamlit.
+- [ ] **Async Worker Queue**: Offload long transcriptions to Celery + Redis.
+- [ ] **Hybrid BM25 + Vector RRF Search**: Add sparse lexical fusion alongside Cross-Encoder reranking.
 
 ---
 
 ## 📄 License
 
-This project is open-source under the [MIT License](LICENSE). Feel free to use, modify, and distribute it for personal or commercial projects.
+This project is open-source under the [MIT License](LICENSE).

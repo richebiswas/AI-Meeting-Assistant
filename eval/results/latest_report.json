@@ -1,0 +1,679 @@
+{
+  "config": {
+    "mode": "live",
+    "k": 5,
+    "chunk_size": 350,
+    "chunk_overlap": 50,
+    "total_questions": 40,
+    "answerable_questions": 26,
+    "unanswerable_questions": 14,
+    "wer_samples": 5
+  },
+  "summary_metrics": {
+    "average_wer": 0.0966,
+    "retrieval_recall_at_5_answerable": 1.0,
+    "answer_faithfulness_overall": 0.8707,
+    "unanswerable_refusal_accuracy": 0.9286,
+    "citation_accuracy_overall": 0.975,
+    "query_latency_ms": {
+      "mean_ms": 3528.08,
+      "p50_ms": 2411.63,
+      "p95_ms": 7587.74,
+      "min_ms": 21.89,
+      "max_ms": 7612.62
+    },
+    "indexing_latency_ms": {
+      "mean_ms": 2431.17,
+      "p50_ms": 380.48,
+      "p95_ms": 8923.64,
+      "min_ms": 135.18,
+      "max_ms": 8923.64
+    }
+  },
+  "category_breakdown": {
+    "standard": {
+      "count": 7,
+      "recall_at_k": 1.0,
+      "faithfulness": 0.8251,
+      "citation_accuracy": 1.0,
+      "mean_latency_ms": 1301.54
+    },
+    "hinglish": {
+      "count": 6,
+      "recall_at_k": 1.0,
+      "faithfulness": 0.7992,
+      "citation_accuracy": 1.0,
+      "mean_latency_ms": 1330.88
+    },
+    "noisy": {
+      "count": 6,
+      "recall_at_k": 1.0,
+      "faithfulness": 0.8161,
+      "citation_accuracy": 1.0,
+      "mean_latency_ms": 5441.71
+    },
+    "long_recording": {
+      "count": 7,
+      "recall_at_k": 1.0,
+      "faithfulness": 0.9084,
+      "citation_accuracy": 1.0,
+      "mean_latency_ms": 6958.81
+    },
+    "missing_ambiguous": {
+      "count": 7,
+      "recall_at_k": 1.0,
+      "faithfulness": 0.8571,
+      "citation_accuracy": 0.8571,
+      "mean_latency_ms": 6070.1
+    },
+    "unrelated": {
+      "count": 7,
+      "recall_at_k": 1.0,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "mean_latency_ms": 24.92
+    }
+  },
+  "wer_details": [
+    {
+      "id": "wer_clean_english",
+      "category": "clean_english",
+      "wer": 0.0
+    },
+    {
+      "id": "wer_noisy_recording",
+      "category": "noisy",
+      "wer": 0.0909
+    },
+    {
+      "id": "wer_hinglish_translated",
+      "category": "hinglish",
+      "wer": 0.1538
+    },
+    {
+      "id": "wer_multi_speaker_overlap",
+      "category": "noisy",
+      "wer": 0.1667
+    },
+    {
+      "id": "wer_long_technical",
+      "category": "long_recording",
+      "wer": 0.0714
+    }
+  ],
+  "question_results": [
+    {
+      "id": "q01",
+      "category": "standard",
+      "meeting_id": "eval_meeting_standard",
+      "question": "What did Speaker 2 promise to complete?",
+      "expected_answerable": true,
+      "expected_timestamps": [
+        "00:15"
+      ],
+      "answer": "Speaker\u202f2 promised to handle the backend API development and PostgreSQL database integration before Thursday. [00:15]",
+      "recall_at_k": 1.0,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "latency_ms": 1612.0
+    },
+    {
+      "id": "q02",
+      "category": "standard",
+      "meeting_id": "eval_meeting_standard",
+      "question": "What is Speaker 3 responsible for finishing and by when?",
+      "expected_answerable": true,
+      "expected_timestamps": [
+        "00:28"
+      ],
+      "answer": "Speaker\u202f3 is responsible for finishing the **frontend dashboard and the speaker\u2011renaming interface**, and they plan to have it completed by **Friday morning**\u301000:28\u3011.",
+      "recall_at_k": 1.0,
+      "faithfulness": 0.6,
+      "citation_accuracy": 1.0,
+      "latency_ms": 1097.31
+    },
+    {
+      "id": "q03",
+      "category": "standard",
+      "meeting_id": "eval_meeting_standard",
+      "question": "When did the team agree to run end-to-end testing?",
+      "expected_answerable": true,
+      "expected_timestamps": [
+        "00:45"
+      ],
+      "answer": "The team agreed to run end\u2011to\u2011end testing on Monday, as stated by Speaker\u202f1 at 00:45\u3010Source\u202f1 | Timestamp: 00:28-01:22 | Speakers: Speaker\u202f3, Speaker\u202f1, Speaker\u202f2\u3011",
+      "recall_at_k": 1.0,
+      "faithfulness": 0.7,
+      "citation_accuracy": 1.0,
+      "latency_ms": 1276.66
+    },
+    {
+      "id": "q04",
+      "category": "standard",
+      "meeting_id": "eval_meeting_standard",
+      "question": "What cloud deployment open question did Speaker 2 raise?",
+      "expected_answerable": true,
+      "expected_timestamps": [
+        "01:05"
+      ],
+      "answer": "Speaker\u202f2 raised the open question of whether to deploy the vector database on **AWS\u202fECS or Google\u202fCloud\u202fRun**\u301001:05\u3011.",
+      "recall_at_k": 1.0,
+      "faithfulness": 0.9091,
+      "citation_accuracy": 1.0,
+      "latency_ms": 1443.18
+    },
+    {
+      "id": "q05",
+      "category": "standard",
+      "meeting_id": "eval_meeting_standard",
+      "question": "Who do they need to follow up with next week and why?",
+      "expected_answerable": true,
+      "expected_timestamps": [
+        "01:25"
+      ],
+      "answer": "They need to follow up with **DevOps** next week to discuss **SSL certificates and production monitoring**\u301001:25\u3011.",
+      "recall_at_k": 1.0,
+      "faithfulness": 0.9,
+      "citation_accuracy": 1.0,
+      "latency_ms": 960.73
+    },
+    {
+      "id": "q06",
+      "category": "standard",
+      "meeting_id": "eval_meeting_standard",
+      "question": "What deadline was set for the core AI project release?",
+      "expected_answerable": true,
+      "expected_timestamps": [
+        "00:02"
+      ],
+      "answer": "The core AI project release was set to be finished by **Friday**\u301000:02\u3011.",
+      "recall_at_k": 1.0,
+      "faithfulness": 0.6667,
+      "citation_accuracy": 1.0,
+      "latency_ms": 1278.98
+    },
+    {
+      "id": "q07",
+      "category": "standard",
+      "meeting_id": "eval_meeting_standard",
+      "question": "What decision was made about backend integration?",
+      "expected_answerable": true,
+      "expected_timestamps": [
+        "00:45"
+      ],
+      "answer": "They agreed to complete the backend integration before Friday.\u202f[00:45] Speaker\u202f1",
+      "recall_at_k": 1.0,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "latency_ms": 1441.94
+    },
+    {
+      "id": "q08",
+      "category": "hinglish",
+      "meeting_id": "eval_meeting_hinglish",
+      "question": "Which payment gateway bug needs to be fixed by Wednesday?",
+      "expected_answerable": true,
+      "expected_timestamps": [
+        "00:04"
+      ],
+      "answer": "The bug that needs to be fixed by Wednesday is the **Razorpay payment gateway webhook timeout** issue. [00:04]",
+      "recall_at_k": 1.0,
+      "faithfulness": 0.7,
+      "citation_accuracy": 1.0,
+      "latency_ms": 1279.65
+    },
+    {
+      "id": "q09",
+      "category": "hinglish",
+      "meeting_id": "eval_meeting_hinglish",
+      "question": "What did Speaker 2 commit to pushing to staging by Tuesday evening?",
+      "expected_answerable": true,
+      "expected_timestamps": [
+        "00:25"
+      ],
+      "answer": "Speaker\u202f2 committed to pushing the **retry queue** to staging by Tuesday evening. [00:25]",
+      "recall_at_k": 1.0,
+      "faithfulness": 0.5714,
+      "citation_accuracy": 1.0,
+      "latency_ms": 1282.16
+    },
+    {
+      "id": "q10",
+      "category": "hinglish",
+      "meeting_id": "eval_meeting_hinglish",
+      "question": "Which bug did the QA team raise according to Speaker 3?",
+      "expected_answerable": true,
+      "expected_timestamps": [
+        "00:46"
+      ],
+      "answer": "Speaker\u202f3 said that the QA team had raised a bug in the **mobile OTP verification flow**\u301000:46\u3011.",
+      "recall_at_k": 1.0,
+      "faithfulness": 0.6667,
+      "citation_accuracy": 1.0,
+      "latency_ms": 1294.03
+    },
+    {
+      "id": "q11",
+      "category": "hinglish",
+      "meeting_id": "eval_meeting_hinglish",
+      "question": "When is the production release scheduled?",
+      "expected_answerable": true,
+      "expected_timestamps": [
+        "01:10"
+      ],
+      "answer": "The production release is scheduled for Thursday at 10\u202fPM, after QA sign\u2011off. [01:10] Speaker\u202f1",
+      "recall_at_k": 1.0,
+      "faithfulness": 0.8571,
+      "citation_accuracy": 1.0,
+      "latency_ms": 1207.26
+    },
+    {
+      "id": "q12",
+      "category": "hinglish",
+      "meeting_id": "eval_meeting_hinglish",
+      "question": "What pending follow-up with the client did Speaker 2 mention?",
+      "expected_answerable": true,
+      "expected_timestamps": [
+        "01:35"
+      ],
+      "answer": "Speaker\u202f2 mentioned that the pending follow\u2011up is to confirm the GST invoice template with the client\u301001:35\u3011.",
+      "recall_at_k": 1.0,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "latency_ms": 1494.19
+    },
+    {
+      "id": "q13",
+      "category": "hinglish",
+      "meeting_id": "eval_meeting_hinglish",
+      "question": "Who will verify the Android build once staging is ready?",
+      "expected_answerable": true,
+      "expected_timestamps": [
+        "00:46"
+      ],
+      "answer": "Speaker\u202f3 will verify the Android build once staging is ready. [00:46]",
+      "recall_at_k": 1.0,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "latency_ms": 1428.01
+    },
+    {
+      "id": "q14",
+      "category": "noisy",
+      "meeting_id": "eval_meeting_noisy",
+      "question": "What caused the outage at 9 AM?",
+      "expected_answerable": true,
+      "expected_timestamps": [
+        "00:05"
+      ],
+      "answer": "The outage at 9\u202fAM was caused by the Redis cluster hitting its memory limit during peak traffic. [00:05]",
+      "recall_at_k": 1.0,
+      "faithfulness": 0.7,
+      "citation_accuracy": 1.0,
+      "latency_ms": 2411.63
+    },
+    {
+      "id": "q15",
+      "category": "noisy",
+      "meeting_id": "eval_meeting_noisy",
+      "question": "How did Speaker 2 resolve the Redis cluster memory issue?",
+      "expected_answerable": true,
+      "expected_timestamps": [
+        "00:26"
+      ],
+      "answer": "Speaker\u202f2 resolved the Redis cluster memory issue by upgrading the Redis node to 16\u202fGB of RAM and enabling the eviction policy **allkeys\u2011lru** [00:26].",
+      "recall_at_k": 1.0,
+      "faithfulness": 0.7143,
+      "citation_accuracy": 1.0,
+      "latency_ms": 6285.86
+    },
+    {
+      "id": "q16",
+      "category": "noisy",
+      "meeting_id": "eval_meeting_noisy",
+      "question": "How many checkout requests timed out during the twelve-minute downtime?",
+      "expected_answerable": true,
+      "expected_timestamps": [
+        "00:50",
+        "01:14"
+      ],
+      "answer": "Fourteen checkout requests timed out during the twelve\u2011minute downtime\u301001:14\u3011.",
+      "recall_at_k": 1.0,
+      "faithfulness": 0.875,
+      "citation_accuracy": 1.0,
+      "latency_ms": 6672.95
+    },
+    {
+      "id": "q17",
+      "category": "noisy",
+      "meeting_id": "eval_meeting_noisy",
+      "question": "By what time will Speaker 2 email the client reconciliation report?",
+      "expected_answerable": true,
+      "expected_timestamps": [
+        "01:14"
+      ],
+      "answer": "Speaker\u202f2 will email the client reconciliation report by **5\u202fPM today**\u301001:14\u3011.",
+      "recall_at_k": 1.0,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "latency_ms": 5549.86
+    },
+    {
+      "id": "q18",
+      "category": "noisy",
+      "meeting_id": "eval_meeting_noisy",
+      "question": "When should the post-mortem review with the SRE lead be scheduled?",
+      "expected_answerable": true,
+      "expected_timestamps": [
+        "01:38"
+      ],
+      "answer": "The post\u2011mortem review with the SRE lead should be scheduled for **Wednesday**\u301001:38\u3011.",
+      "recall_at_k": 1.0,
+      "faithfulness": 0.8571,
+      "citation_accuracy": 1.0,
+      "latency_ms": 6289.38
+    },
+    {
+      "id": "q19",
+      "category": "noisy",
+      "meeting_id": "eval_meeting_noisy",
+      "question": "How long did the downtime last?",
+      "expected_answerable": true,
+      "expected_timestamps": [
+        "00:50"
+      ],
+      "answer": "The downtime lasted **twelve minutes**\u301000:50\u3011.",
+      "recall_at_k": 1.0,
+      "faithfulness": 0.75,
+      "citation_accuracy": 1.0,
+      "latency_ms": 5440.57
+    },
+    {
+      "id": "q20",
+      "category": "long_recording",
+      "meeting_id": "eval_meeting_long",
+      "question": "What framework is the legacy monolith migrating to in Q4?",
+      "expected_answerable": true,
+      "expected_timestamps": [
+        "00:10"
+      ],
+      "answer": "The legacy monolith is migrating to **FastAPI microservices** in Q4\u301000:10\u3011.",
+      "recall_at_k": 1.0,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "latency_ms": 6526.11
+    },
+    {
+      "id": "q21",
+      "category": "long_recording",
+      "meeting_id": "eval_meeting_long",
+      "question": "What audio format does FFmpeg convert uploads into before Whisper?",
+      "expected_answerable": true,
+      "expected_timestamps": [
+        "05:20"
+      ],
+      "answer": "FFmpeg converts uploads to **16\u202fkHz mono WAV** before Whisper processes them. [05:20]",
+      "recall_at_k": 1.0,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "latency_ms": 7410.43
+    },
+    {
+      "id": "q22",
+      "category": "long_recording",
+      "meeting_id": "eval_meeting_long",
+      "question": "How was RAG retrieval accuracy improved according to Speaker 3?",
+      "expected_answerable": true,
+      "expected_timestamps": [
+        "13:00"
+      ],
+      "answer": "Speaker\u202f3 improved RAG retrieval accuracy by switching from a plain top\u20114 vector lookup to a top\u201112 semantic search followed by Cross\u2011Encoder reranking. [13:00]",
+      "recall_at_k": 1.0,
+      "faithfulness": 0.875,
+      "citation_accuracy": 1.0,
+      "latency_ms": 6406.72
+    },
+    {
+      "id": "q23",
+      "category": "long_recording",
+      "meeting_id": "eval_meeting_long",
+      "question": "What chunk size, overlap, and database were standardized?",
+      "expected_answerable": true,
+      "expected_timestamps": [
+        "20:45"
+      ],
+      "answer": "The team agreed to standardize the chunk size at **500 characters** with an **overlap of 50 characters**, and to store the meeting metadata in **PostgreSQL**\u3010Source 1 | 20:45\u3011.",
+      "recall_at_k": 1.0,
+      "faithfulness": 0.9167,
+      "citation_accuracy": 1.0,
+      "latency_ms": 7587.74
+    },
+    {
+      "id": "q24",
+      "category": "long_recording",
+      "meeting_id": "eval_meeting_long",
+      "question": "What file upload size cap and encryption standard were discussed for security?",
+      "expected_answerable": true,
+      "expected_timestamps": [
+        "30:20"
+      ],
+      "answer": "The meeting discussed that uploaded audio files would be capped at **200\u202fMB** and encrypted at rest using **AES\u2011256**\u3010Source\u202f1 | 30:20\u3011\u3010Source\u202f2 | 30:20\u3011.",
+      "recall_at_k": 1.0,
+      "faithfulness": 0.9091,
+      "citation_accuracy": 1.0,
+      "latency_ms": 6627.96
+    },
+    {
+      "id": "q25",
+      "category": "long_recording",
+      "meeting_id": "eval_meeting_long",
+      "question": "What metrics will Speaker 3 measure in the evaluation harness and by what date?",
+      "expected_answerable": true,
+      "expected_timestamps": [
+        "39:00"
+      ],
+      "answer": "Speaker\u202f3 will build an evaluation harness that measures **WER, Recall@K, and citation accuracy** by **November\u202f15**\u301039:00\u3011.",
+      "recall_at_k": 1.0,
+      "faithfulness": 0.8889,
+      "citation_accuracy": 1.0,
+      "latency_ms": 6540.09
+    },
+    {
+      "id": "q26",
+      "category": "long_recording",
+      "meeting_id": "eval_meeting_long",
+      "question": "What open question remains about PostgreSQL read replicas?",
+      "expected_answerable": true,
+      "expected_timestamps": [
+        "41:50"
+      ],
+      "answer": "The open question that remains is whether to deploy multi\u2011region PostgreSQL read replicas in Q4 or to wait until Q1 next year\u301041:50\u3011.",
+      "recall_at_k": 1.0,
+      "faithfulness": 0.7692,
+      "citation_accuracy": 1.0,
+      "latency_ms": 7612.62
+    },
+    {
+      "id": "q27",
+      "category": "missing_ambiguous",
+      "meeting_id": "eval_meeting_standard",
+      "question": "What total financial budget was approved for the AI project?",
+      "expected_answerable": false,
+      "expected_timestamps": [],
+      "answer": "I could not find this information in the meeting transcript.",
+      "recall_at_k": 1.0,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "latency_ms": 5206.61
+    },
+    {
+      "id": "q28",
+      "category": "missing_ambiguous",
+      "meeting_id": "eval_meeting_standard",
+      "question": "Which exact person was assigned to lead the DevOps SSL setup?",
+      "expected_answerable": false,
+      "expected_timestamps": [],
+      "answer": "I could not find this information in the meeting transcript.",
+      "recall_at_k": 1.0,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "latency_ms": 4482.22
+    },
+    {
+      "id": "q29",
+      "category": "missing_ambiguous",
+      "meeting_id": "eval_meeting_hinglish",
+      "question": "What is the exact GST tax percentage mentioned for the client invoice?",
+      "expected_answerable": false,
+      "expected_timestamps": [],
+      "answer": "I could not find this information in the meeting transcript.",
+      "recall_at_k": 1.0,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "latency_ms": 6557.72
+    },
+    {
+      "id": "q30",
+      "category": "missing_ambiguous",
+      "meeting_id": "eval_meeting_hinglish",
+      "question": "Who is the QA engineer handling the Android OTP verification bug?",
+      "expected_answerable": false,
+      "expected_timestamps": [],
+      "answer": "The QA engineer handling the Android OTP verification bug is **Speaker\u202f3**\u301000:46\u3011.",
+      "recall_at_k": 1.0,
+      "faithfulness": 0.0,
+      "citation_accuracy": 0.0,
+      "latency_ms": 5433.75
+    },
+    {
+      "id": "q31",
+      "category": "missing_ambiguous",
+      "meeting_id": "eval_meeting_noisy",
+      "question": "What was the total dollar refund amount paid to the 14 timed-out customers?",
+      "expected_answerable": false,
+      "expected_timestamps": [],
+      "answer": "I could not find this information in the meeting transcript.",
+      "recall_at_k": 1.0,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "latency_ms": 7040.65
+    },
+    {
+      "id": "q32",
+      "category": "missing_ambiguous",
+      "meeting_id": "eval_meeting_long",
+      "question": "Which Kubernetes cluster provider was chosen for hosting the FastAPI microservices?",
+      "expected_answerable": false,
+      "expected_timestamps": [],
+      "answer": "I could not find this information in the meeting transcript.",
+      "recall_at_k": 1.0,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "latency_ms": 6836.85
+    },
+    {
+      "id": "q33",
+      "category": "missing_ambiguous",
+      "meeting_id": "eval_meeting_long",
+      "question": "What is the exact monthly cost of the AES-256 encrypted storage bucket?",
+      "expected_answerable": false,
+      "expected_timestamps": [],
+      "answer": "I could not find this information in the meeting transcript.",
+      "recall_at_k": 1.0,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "latency_ms": 6932.93
+    },
+    {
+      "id": "q34",
+      "category": "unrelated",
+      "meeting_id": "eval_meeting_standard",
+      "question": "What is the capital city of France?",
+      "expected_answerable": false,
+      "expected_timestamps": [],
+      "answer": "I could not find this information in the meeting transcript.",
+      "recall_at_k": 1.0,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "latency_ms": 29.89
+    },
+    {
+      "id": "q35",
+      "category": "unrelated",
+      "meeting_id": "eval_meeting_standard",
+      "question": "Who won the 2022 FIFA World Cup?",
+      "expected_answerable": false,
+      "expected_timestamps": [],
+      "answer": "I could not find this information in the meeting transcript.",
+      "recall_at_k": 1.0,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "latency_ms": 23.98
+    },
+    {
+      "id": "q36",
+      "category": "unrelated",
+      "meeting_id": "eval_meeting_hinglish",
+      "question": "How do you make butter chicken at home?",
+      "expected_answerable": false,
+      "expected_timestamps": [],
+      "answer": "I could not find this information in the meeting transcript.",
+      "recall_at_k": 1.0,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "latency_ms": 23.26
+    },
+    {
+      "id": "q37",
+      "category": "unrelated",
+      "meeting_id": "eval_meeting_noisy",
+      "question": "What is the boiling point of liquid nitrogen in Kelvin?",
+      "expected_answerable": false,
+      "expected_timestamps": [],
+      "answer": "I could not find this information in the meeting transcript.",
+      "recall_at_k": 1.0,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "latency_ms": 22.91
+    },
+    {
+      "id": "q38",
+      "category": "unrelated",
+      "meeting_id": "eval_meeting_long",
+      "question": "Write a haiku about autumn leaves falling in Tokyo.",
+      "expected_answerable": false,
+      "expected_timestamps": [],
+      "answer": "I could not find this information in the meeting transcript.",
+      "recall_at_k": 1.0,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "latency_ms": 26.21
+    },
+    {
+      "id": "q39",
+      "category": "unrelated",
+      "meeting_id": "eval_meeting_long",
+      "question": "What is Apple's current stock ticker price on NASDAQ?",
+      "expected_answerable": false,
+      "expected_timestamps": [],
+      "answer": "I could not find this information in the meeting transcript.",
+      "recall_at_k": 1.0,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "latency_ms": 26.32
+    },
+    {
+      "id": "q40",
+      "category": "unrelated",
+      "meeting_id": "eval_meeting_standard",
+      "question": "Who directed the movie Inception?",
+      "expected_answerable": false,
+      "expected_timestamps": [],
+      "answer": "I could not find this information in the meeting transcript.",
+      "recall_at_k": 1.0,
+      "faithfulness": 1.0,
+      "citation_accuracy": 1.0,
+      "latency_ms": 21.89
+    }
+  ]
+}

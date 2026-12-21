@@ -10,6 +10,13 @@ vector_db/
 *.wav
 *.mp3
 *.mp4
+*.m4a
+*.webm
+
+*.db
+*.sqlite
+*.sqlite3
+*.log
 
 .venv/
 venv/
