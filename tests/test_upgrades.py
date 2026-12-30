@@ -156,6 +156,33 @@ class TestRAGAndDatabase(unittest.TestCase):
         self.assertEqual(unrelated_res["answer"], NO_ANSWER_MESSAGE)
         self.assertEqual(unrelated_res["citations"], [])
 
+        # Agentic RAG graph: routing, speaker tool call, citation, refusal, and grounding trace
+        from core.agentic_rag import AgenticRAGSession
+
+        agentic = AgenticRAGSession(
+            vs,
+            meeting_id="m1",
+            min_relevance_score=0.18,
+            use_cross_encoder=False,
+            generator_fn=lambda q, ctx, items: f"Speaker 2 will handle the backend API and PostgreSQL database [{items[0]['document'].metadata['timestamp']}].",
+        )
+        ag_ans = agentic.query("What did Speaker 2 promise to complete?")
+        self.assertTrue(ag_ans["answered"])
+        self.assertEqual(ag_ans["intent"], "speaker_specific")
+        self.assertEqual(ag_ans["hallucination_check"], "grounded")
+        trace_steps = [s["step"] for s in ag_ans["agent_trace"]]
+        self.assertIn("route_query", trace_steps)
+        self.assertIn("retrieve", trace_steps)
+        self.assertIn("grade_documents", trace_steps)
+        self.assertIn("generate", trace_steps)
+        self.assertIn("verify_grounding", trace_steps)
+
+        ag_refuse = agentic.query("What is the capital city of France?")
+        self.assertFalse(ag_refuse["answered"])
+        self.assertEqual(ag_refuse["intent"], "unrelated")
+        self.assertEqual(ag_refuse["answer"], NO_ANSWER_MESSAGE)
+        self.assertEqual([s["step"] for s in ag_refuse["agent_trace"]], ["route_query", "refuse"])
+
         # Save, reopen, rename speakers, search across meetings, and delete
         mid = save_meeting(
             {

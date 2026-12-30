@@ -392,10 +392,12 @@ def build_rag_chain(
     persist_directory: str = CHROMA_DIR,
     collection_name: str = COLLECTION_NAME,
     use_cross_encoder: bool = True,
+    use_agentic: bool = True,
+    max_retries: int = 2,
     api_key: Optional[str] = None,
     return_refs: bool = False,
 ):
-    """Build a MeetingRAGSession with configurable chunking, overlap, and metadata."""
+    """Build an AgenticRAGSession (default) or legacy MeetingRAGSession."""
     vector_store, refs = build_vector_store(
         transcript=transcript,
         chunk_size=chunk_size,
@@ -408,14 +410,27 @@ def build_rag_chain(
         collection_name=collection_name,
         return_metadata=True,
     )
-    session = MeetingRAGSession(
-        vector_store=vector_store,
-        meeting_id=meeting_id,
-        initial_k=initial_k,
-        top_k=top_k,
-        use_cross_encoder=use_cross_encoder,
-        api_key=api_key,
-    )
+    if use_agentic:
+        from core.agentic_rag import AgenticRAGSession
+
+        session = AgenticRAGSession(
+            vector_store=vector_store,
+            meeting_id=meeting_id,
+            initial_k=initial_k,
+            top_k=top_k,
+            max_retries=max_retries,
+            use_cross_encoder=use_cross_encoder,
+            api_key=api_key,
+        )
+    else:
+        session = MeetingRAGSession(
+            vector_store=vector_store,
+            meeting_id=meeting_id,
+            initial_k=initial_k,
+            top_k=top_k,
+            use_cross_encoder=use_cross_encoder,
+            api_key=api_key,
+        )
     return (session, refs) if return_refs else session
 
 
@@ -426,13 +441,27 @@ def load_rag_chain(
     persist_directory: str = CHROMA_DIR,
     collection_name: str = COLLECTION_NAME,
     use_cross_encoder: bool = True,
+    use_agentic: bool = True,
+    max_retries: int = 2,
     api_key: Optional[str] = None,
-) -> MeetingRAGSession:
-    """Load an existing persisted ChromaDB RAG session (scoped to meeting_id or cross-meeting)."""
+):
+    """Load an existing persisted ChromaDB RAG session (Agentic by default)."""
     vector_store = load_vector_store(
         persist_directory=persist_directory,
         collection_name=collection_name,
     )
+    if use_agentic:
+        from core.agentic_rag import AgenticRAGSession
+
+        return AgenticRAGSession(
+            vector_store=vector_store,
+            meeting_id=meeting_id,
+            initial_k=initial_k,
+            top_k=top_k,
+            max_retries=max_retries,
+            use_cross_encoder=use_cross_encoder,
+            api_key=api_key,
+        )
     return MeetingRAGSession(
         vector_store=vector_store,
         meeting_id=meeting_id,

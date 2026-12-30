@@ -224,6 +224,10 @@ if __name__ == "__main__":
                 spk_filter = spk_part.strip()
                 question = question.strip()
             details = ask_question(rag_chain, question, speaker=spk_filter, return_details=True)
+            trace = details.get("agent_trace") or []
+            if trace:
+                path_str = " -> ".join(step.get("step", "?") for step in trace)
+                print(f"[Agent Trace: {path_str}]")
             print(f"\nAssistant: {details['answer']}")
             if details["citations"]:
                 print("Sources:")

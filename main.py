@@ -158,7 +158,7 @@ with tab_main:
         )
 
         t_sum, t_intel, t_trans, t_chat = st.tabs(
-            ["📋 Summary", "🧠 Meeting Intelligence", "🎙️ Diarized Transcript & Speakers", "💬 Cited RAG Chat"]
+            ["📋 Summary", "🧠 Meeting Intelligence", "🎙️ Diarized Transcript & Speakers", "💬 Agentic RAG Chat"]
         )
 
         with t_sum:
@@ -244,8 +244,14 @@ with tab_main:
             for entry in st.session_state.chat_history:
                 role, msg = entry[0], entry[1]
                 cites = entry[2] if len(entry) > 2 else []
+                trace = entry[3] if len(entry) > 3 else []
                 with st.chat_message(role):
                     st.write(msg)
+                    if trace:
+                        with st.expander("🤖 Agent Trace"):
+                            steps = " → ".join(s.get("step", "?") for s in trace)
+                            st.caption(steps)
+                            st.json(trace)
                     if cites:
                         with st.expander("📚 Source Citations"):
                             for c in cites:
@@ -253,12 +259,12 @@ with tab_main:
 
             question = st.chat_input("Ask a question (e.g., 'What did Speaker 2 promise to complete?')")
             if question:
-                st.session_state.chat_history.append(("user", question, []))
+                st.session_state.chat_history.append(("user", question, [], []))
                 with st.chat_message("user"):
                     st.write(question)
 
                 with st.chat_message("assistant"):
-                    with st.spinner("Retrieving, re-ranking, and verifying citations..."):
+                    with st.spinner("Agent routing, retrieving, grading, and verifying citations..."):
                         try:
                             details = ask_question(
                                 result["rag_chain"],
@@ -268,12 +274,19 @@ with tab_main:
                             )
                             answer = details["answer"]
                             cites = details.get("citations", [])
+                            trace = details.get("agent_trace", [])
                         except Exception as e:
                             answer = f"Error: {e}"
                             cites = []
+                            trace = []
                         st.write(answer)
+                        if trace:
+                            with st.expander("🤖 Agent Trace"):
+                                steps = " → ".join(s.get("step", "?") for s in trace)
+                                st.caption(steps)
+                                st.json(trace)
                         if cites:
                             with st.expander("📚 Source Citations"):
                                 for c in cites:
                                     st.markdown(f"- **[{c['timestamp']}] {c['speaker']}** (score `{c['combined_score']}`): {c['text']}")
-                st.session_state.chat_history.append(("assistant", answer, cites))
+                st.session_state.chat_history.append(("assistant", answer, cites, trace))

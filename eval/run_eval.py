@@ -123,6 +123,7 @@ def _offline_grounded_generate(question: str, ranked_chunks: List[Dict[str, Any]
 def run_evaluation(
     dataset_path: str = "eval/dataset.json",
     mode: str = "offline",
+    engine: str = "agentic",
     k: int = 5,
     chunk_size: int = 350,
     chunk_overlap: int = 50,
@@ -171,14 +172,30 @@ def run_evaluation(
             index_latencies_ms.append(round((time.perf_counter() - t0) * 1000.0, 2))
 
         for m in dataset["meetings"]:
-            sessions[m["meeting_id"]] = MeetingRAGSession(
-                vector_store=vs,
-                meeting_id=m["meeting_id"],
-                initial_k=12,
-                top_k=k,
-                min_relevance_score=0.18,
-                use_cross_encoder=use_cross_encoder,
-            )
+            if engine == "agentic":
+                from core.agentic_rag import AgenticRAGSession
+
+                def _gen(q_text, ctx_text, ranked_items):
+                    return _offline_grounded_generate(q_text, ranked_items)
+
+                sessions[m["meeting_id"]] = AgenticRAGSession(
+                    vector_store=vs,
+                    meeting_id=m["meeting_id"],
+                    initial_k=12,
+                    top_k=k,
+                    min_relevance_score=0.18,
+                    use_cross_encoder=use_cross_encoder,
+                    generator_fn=_gen if mode == "offline" else None,
+                )
+            else:
+                sessions[m["meeting_id"]] = MeetingRAGSession(
+                    vector_store=vs,
+                    meeting_id=m["meeting_id"],
+                    initial_k=12,
+                    top_k=k,
+                    min_relevance_score=0.18,
+                    use_cross_encoder=use_cross_encoder,
+                )
 
         # 3. Evaluate all questions
         per_question: List[Dict[str, Any]] = []
@@ -191,7 +208,7 @@ def run_evaluation(
             expected_ts = q.get("expected_timestamps", [])
 
             t_start = time.perf_counter()
-            if mode == "live":
+            if engine == "agentic" or mode == "live":
                 res = session.query(q["question"], top_k=k)
                 answer = res["answer"]
                 citations = res["citations"]
@@ -255,6 +272,7 @@ def run_evaluation(
         report = {
             "config": {
                 "mode": mode,
+                "engine": engine,
                 "k": k,
                 "chunk_size": chunk_size,
                 "chunk_overlap": chunk_overlap,
@@ -302,7 +320,7 @@ def _write_markdown_report(report: Dict[str, Any], path: Path, k: int) -> None:
     lines = [
         "# AI Meeting Assistant — Evaluation Report",
         "",
-        f"- **Mode:** `{cfg['mode']}` | **Questions:** `{cfg['total_questions']}` "
+        f"- **Engine:** `{cfg.get('engine', 'agentic')}` | **Mode:** `{cfg['mode']}` | **Questions:** `{cfg['total_questions']}` "
         f"(`{cfg['answerable_questions']}` answerable, `{cfg['unanswerable_questions']}` missing/unrelated)",
         f"- **Chunking:** `chunk_size={cfg['chunk_size']}`, `overlap={cfg['chunk_overlap']}`, `K={k}`",
         "",
@@ -334,6 +352,7 @@ def main():
     parser = argparse.ArgumentParser(description="Run AI Meeting Assistant evaluation suite.")
     parser.add_argument("--dataset", default="eval/dataset.json")
     parser.add_argument("--mode", choices=["offline", "live"], default="offline")
+    parser.add_argument("--engine", choices=["agentic", "semantic"], default="agentic")
     parser.add_argument("--k", type=int, default=5)
     parser.add_argument("--chunk-size", type=int, default=350)
     parser.add_argument("--chunk-overlap", type=int, default=50)
@@ -343,6 +362,7 @@ def main():
     report = run_evaluation(
         dataset_path=args.dataset,
         mode=args.mode,
+        engine=args.engine,
         k=args.k,
         chunk_size=args.chunk_size,
         chunk_overlap=args.chunk_overlap,
