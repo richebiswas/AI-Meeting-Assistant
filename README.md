@@ -8,13 +8,13 @@
 [![Watch the demo](https://img.youtube.com/vi/muYl234no_E/hqdefault.jpg)](https://youtu.be/muYl234no_E)
 
 [![Python](https://img.shields.io/badge/Python-3.11%2B-blue.svg)](https://www.python.org/)
-[![LangChain](https://img.shields.io/badge/Framework-LangChain%20LCEL-green.svg)](https://python.langchain.com/)
+[![LangGraph](https://img.shields.io/badge/Orchestration-LangGraph%20%7C%20LangChain-green.svg)](https://langchain-ai.github.io/langgraph/)
 [![Whisper](https://img.shields.io/badge/STT-OpenAI%20Whisper%20%7C%20Sarvam%20AI-orange.svg)](https://github.com/openai/whisper)
 [![LLM](https://img.shields.io/badge/LLM-Gemini%203.6%20Flash%20%7C%20Groq-purple.svg)](https://groq.com/)
 [![VectorDB](https://img.shields.io/badge/VectorDB-ChromaDB-red.svg)](https://www.trychroma.com/)
 [![Database](https://img.shields.io/badge/Database-PostgreSQL%20%7C%20SQLAlchemy-336791.svg)](https://www.postgresql.org/)
 
-An end-to-end AI meeting intelligence and retrieval platform that transforms YouTube videos and local audio/video recordings into **speaker-diarized transcripts**, **structured summaries**, **6-part meeting intelligence**, **timestamp-cited RAG Q&A**, and persistent **PostgreSQL meeting history**, backed by a **40-question evaluation harness**.
+An end-to-end AI meeting intelligence and retrieval platform that transforms YouTube videos and local audio/video recordings into **speaker-diarized transcripts**, **structured summaries**, **6-part meeting intelligence**, **LangGraph Agentic RAG Q&A with `[MM:SS]` citations**, and persistent **PostgreSQL meeting history**, backed by a **40-question evaluation harness**.
 
 ---
 
@@ -24,9 +24,9 @@ An end-to-end AI meeting intelligence and retrieval platform that transforms You
 - [Overview](#-overview)
 - [Key Features](#-key-features)
 - [System Architecture](#-system-architecture)
+- [Agentic RAG Workflow](#-agentic-rag-workflow)
 - [Project Structure](#-project-structure)
 - [Tech Stack](#-tech-stack)
-- - [Live Demo & Video](#-live-demo--video)
 - [Prerequisites](#-prerequisites)
 - [Installation & Setup](#-installation--setup)
 - [Usage](#-usage)
@@ -42,7 +42,7 @@ Long meetings and technical recordings create hours of unstructured audio that a
 1. **Ingests & Standardizes Audio**: Downloads YouTube audio (`yt-dlp`) or loads local media (`mp3`, `mp4`, `m4a`, `wav`, `webm`), converts via FFmpeg/`pydub` to **16 kHz Mono WAV**, and slices into 10-minute chunks.
 2. **Transcribes & Diarizes Speakers**: Routes English to local **OpenAI Whisper (`small`)** and Hinglish to **Sarvam AI (`saaras:v4`)**, attaching timestamps (`[MM:SS]`) and speaker labels (`Speaker 1`, `Speaker 2`, ...) via local acoustic clustering (or optional `pyannote.audio`), with full support for **speaker renaming**.
 3. **Generates Structured Summaries & 6-Part Intelligence**: Uses **Gemini 3.6 Flash** (with Groq fallback) to produce a structured summary (`Meeting Summary`, `Key Discussion Points`, `Decisions`, and an `Action Items` table) plus 6 grounded extractors that never invent unmentioned owners or deadlines.
-4. **Indexes for Re-Ranked, Cited RAG Q&A**: Groups timestamped speaker turns into configurable overlapping chunks, stores them in **ChromaDB (`cosine`)** with **HuggingFace `all-MiniLM-L6-v2`**, re-ranks candidates (`CrossEncoder` / hybrid lexical+semantic scorer), enforces a pre-LLM unanswerable-question gate, and answers via **Groq (`openai/gpt-oss-20b`)** with `[MM:SS]` citations.
+4. **Answers via LangGraph Agentic RAG**: Replaces single-shot semantic lookup with a cyclic **StateGraph** (`route_query → retrieve → grade_documents → rewrite_query → generate → verify_grounding`) that selects the right tool (ChromaDB `cosine` + reranker, PostgreSQL/SQLite structured intelligence, or cross-meeting search), retries weak queries, verifies grounding, cites `[MM:SS]` timestamps, and fast-refuses unrelated queries.
 5. **Persists Meeting History**: Stores meetings, transcripts, speaker maps, structured intelligence, and Chroma embedding references in **PostgreSQL** via SQLAlchemy 2.0 (with automatic local SQLite fallback), supporting reopening past meetings and cross-meeting search.
 
 ---
@@ -56,9 +56,9 @@ Long meetings and technical recordings create hours of unstructured audio that a
   - Map-Reduce summarization with Pydantic validation outputting Narrative Summary, Key Discussion Points, Decisions, and Action Items (`Task | Owner | Deadline`).
 - **6-Part Grounded Meeting Intelligence (`core/extractor.py`)**:
   - Dedicated concurrent extractors for **Key Points**, **Action Items**, **Deadlines**, **Decisions**, **Open Questions**, and **Follow-ups** with strict anti-hallucination rules (`"Not specified"` when omitted).
-- **Upgraded RAG Pipeline (`core/vector_store.py`, `core/rag_engine.py`)**:
-  - Configurable `chunk_size` & `chunk_overlap` preserving segment timestamps and speakers.
-  - Metadata filtering (`meeting_id`, `speaker`, `start_sec`/`end_sec`), two-stage semantic retrieval + re-ranking, inline `[MM:SS]` source citations, and pre-LLM refusal gating for unrelated or missing-info questions.
+- **LangGraph Agentic RAG (`core/agentic_rag.py`, `core/rag_engine.py`, `core/vector_store.py`)**:
+  - Stateful cyclic graph with intent routing (`unrelated`, `cross_meeting`, `structured_intelligence`, `speaker_specific`, `factual_transcript`), multi-tool execution (Chroma vector search + reranker, DB intelligence lookup, cross-meeting search), self-grading, bounded query rewriting (`max_retries=2`), grounding verification, `[MM:SS]` citations, and full `agent_trace` observability.
+  - Configurable `chunk_size` & `chunk_overlap` preserving segment timestamps and speaker metadata (`meeting_id`, `speaker`, `start_sec`/`end_sec`).
 - **PostgreSQL Meeting History & Cross-Meeting Search (`core/database.py`)**:
   - Reopen any saved meeting without re-transcribing, or search across all stored meetings using both SQL keyword matching and Chroma semantic search.
 - **Evaluation & Reliability Suite (`eval/`)**:
@@ -94,11 +94,32 @@ flowchart TD
     I --> N["core/vector_store.py (all-MiniLM-L6-v2)"]
     N --> O["ChromaDB (Cosine + Metadata)"]
 
-    O --> P["core/rag_engine.py (Reranker + Groq)"]
-    P --> Q["Cited RAG Chat & Refusal Gate"]
-
     I --> R["core/database.py (PostgreSQL / SQLAlchemy)"]
     R --> S["Saved History & Cross-Meeting Search"]
+
+    O --> P["core/agentic_rag.py (LangGraph StateGraph)"]
+    R --> P
+    P --> Q["Cited Answer + Agent Trace / Refusal"]
+```
+
+---
+
+## 🤖 Agentic RAG Workflow
+
+```mermaid
+flowchart TD
+    Start["User Question"] --> Route["route_query (Intent & Speaker Classifier)"]
+    Route -->|"unrelated"| Refuse["refuse (No-Answer Fast Path)"]
+    Route -->|"factual / speaker / structured / cross_meeting"| Retrieve["retrieve (Chroma + Reranker / DB Tool / Cross-Meeting)"]
+    Retrieve --> Grade["grade_documents (Relevance & Missing-Detail Check)"]
+    Grade -->|"relevant"| Generate["generate (Groq / Gemini with MM:SS Citations)"]
+    Grade -->|"partial / irrelevant & retries left"| Rewrite["rewrite_query (Synonym Expansion / Relax Filter)"]
+    Grade -->|"irrelevant & max retries"| Refuse
+    Rewrite --> Retrieve
+    Generate --> Verify["verify_grounding (Self-RAG Support Check)"]
+    Verify -->|"unsupported & retries left"| Rewrite
+    Verify -->|"grounded / refused"| Done["Final Answer + Citations + Agent Trace"]
+    Refuse --> Done
 ```
 
 ---
@@ -108,10 +129,11 @@ flowchart TD
 ```text
 Video Agent/
 ├── core/
+│   ├── agentic_rag.py       # LangGraph cyclic Agentic RAG StateGraph & tools
 │   ├── database.py          # SQLAlchemy 2.0 PostgreSQL/SQLite persistence & search
 │   ├── diarizer.py          # Acoustic speaker diarization, timestamps & renaming
 │   ├── extractor.py         # 6-part grounded meeting intelligence extractors
-│   ├── rag_engine.py        # Two-stage retrieval, reranker, citations & refusal gate
+│   ├── rag_engine.py        # Reranker, citation formatter & RAG session factory
 │   ├── summarize.py         # Map-Reduce structured summary & title generation
 │   ├── transcriber.py       # Whisper & Sarvam AI structured transcription router
 │   └── vector_store.py      # Segment-aware ChromaDB chunking & metadata filtering
@@ -142,7 +164,7 @@ Video Agent/
 | Category | Tools & Libraries |
 | :--- | :--- |
 | **Language** | Python 3.11+ |
-| **Orchestration** | LangChain Core / LCEL, Pydantic v2 |
+| **Orchestration** | LangGraph (`StateGraph`), LangChain Core / LCEL, Pydantic v2 |
 | **Audio & Diarization** | FFmpeg, `pydub`, `yt-dlp`, `scipy`, `scikit-learn`, optional `pyannote.audio` |
 | **Speech-to-Text** | OpenAI Whisper (`openai-whisper`), Sarvam AI (`sarvamai`) |
 | **LLMs** | Google Gemini 3.6 Flash (`langchain-google-genai`), Groq (`langchain-groq`) |
@@ -206,23 +228,38 @@ Supports processing a new YouTube URL or local file, reopening saved meetings, s
 ```bash
 streamlit run main.py
 ```
-Provides tabs for **Summary**, **6-Part Meeting Intelligence**, **Diarized Transcript & Speaker Renaming**, **Cited RAG Chat**, **Saved Meetings Sidebar**, and **Cross-Meeting Search**.
+Provides tabs for **Summary**, **6-Part Meeting Intelligence**, **Diarized Transcript & Speaker Renaming**, **Agentic RAG Chat** (with expandable **Agent Trace** & **Source Citations**), **Saved Meetings Sidebar**, and **Cross-Meeting Search**.
 
 ### 3. Running Tests & Evaluation Suite
 ```bash
 # Unit & integration tests
 python -m unittest discover -s tests -v
 
-# 40-question evaluation benchmark (offline retrieval/refusal or live LLM mode)
-python -m eval.run_eval --mode offline --k 5
-python -m eval.run_eval --mode live --k 5
+# 40-question evaluation benchmark (compare Agentic vs Semantic RAG)
+python -m eval.run_eval --engine agentic --mode offline --k 5
+python -m eval.run_eval --engine semantic --mode offline --k 5
+python -m eval.run_eval --engine agentic --mode live --k 5
 ```
 
 ---
 
 ## 📊 Evaluation & Reliability Benchmarks
 
-Evaluated via `python -m eval.run_eval --mode live --k 5` (Groq `openai/gpt-oss-20b`, `all-MiniLM-L6-v2` embeddings, `chunk_size=350`, `overlap=50`, 40 questions across 4 recordings + 5 ASR WER samples):
+### Offline A/B Comparison: Semantic RAG vs. LangGraph Agentic RAG
+Evaluated identically on the 40-question dataset (`--mode offline --k 5`, `chunk_size=350`, `overlap=50`):
+
+| Metric | Semantic RAG | **Agentic RAG** | Change |
+| :--- | :---: | :---: | :---: |
+| **Retrieval Recall@5 (Answerable)** | `100.00%` | **`100.00%`** | Maintained |
+| **Answer Faithfulness (Overall)** | `95.00%` | **`97.50%`** | **+2.50%** |
+| **Unanswerable Refusal Accuracy** | `85.71%` | **`92.86%`** | **+7.15%** |
+| **Missing / Ambiguous Accuracy** | `71.43%` | **`85.71%`** | **+14.28%** |
+| **Citation Accuracy (Overall)** | `95.00%` | **`97.50%`** | **+2.50%** |
+| **Mean Query Latency** | `93.23 ms` | **`57.75 ms`** | **−38%** |
+| **Unrelated Query Latency** | `151.96 ms` | **`2.04 ms`** | **−98.7%** |
+
+### Live LLM Benchmark (Previous Semantic RAG Baseline)
+Evaluated via `python -m eval.run_eval --mode live --k 5` (Groq `openai/gpt-oss-20b`, `all-MiniLM-L6-v2` embeddings, 40 questions + 5 ASR WER samples):
 
 | Metric | Result | Notes |
 | :--- | :---: | :--- |
